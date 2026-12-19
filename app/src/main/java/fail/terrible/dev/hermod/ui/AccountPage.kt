@@ -96,6 +96,7 @@ fun ProfilePage(state: ConnectionState) {
 /** Changing the password, and a new recovery key. */
 @Composable
 fun SecurityPage(state: ConnectionState) {
+    MailSecurity(state.mail)
     Heading(stringResource(R.string.account_password))
     // Never saved: kept only while typed, and cleared once sent.
     var current by remember { mutableStateOf("") }

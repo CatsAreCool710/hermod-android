@@ -6,6 +6,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ### Breaking changes
 
+- Upgrade apps and servers together for email verification, server rules, password recovery and the option to stop web account deletion.
+
 - Update the app and servers together. Each voice turn now ends with the last packet number, an empty turn or an immediate stop.
 - The app needs a Hermod server of the same release. Before version 1.0, the protocol changes between releases while its version on the wire stays 1, so an older server may refuse to connect, or work only in part.
 

@@ -164,3 +164,7 @@ Whether new accounts start local to the server is set in the server's own
 settings, not in the app.
 
 **Open admin page in browser** opens the server's own admin page.
+
+## Email and rules
+
+Under **Server settings**, Owners can require email verification, enable password reset, set the account limit per address and test delivery. Mail delivery is configured on the server. The shared wait before a reset or web deletion takes effect ranges from zero to seven days, in seconds. It starts at 3600. Server rules are separate from the message of the day. Leave them empty for no agreement step. Updated rules appear once at the next login.

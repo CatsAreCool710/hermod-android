@@ -269,3 +269,9 @@ A conversation has its own **Keep on the server for**, in its
 
 Everything under Vision, Hearing and Interaction is off to start with, and
 **Theme** starts at **System default**.
+
+## Email and account security
+
+In **Account > Security** verify a new address before replacing the old one or remove it. Staff see the verification date only. The server keeps a keyed hash. The configured mail relay receives the typed address and a code.
+
+A logged-in phone can stop a password reset or a deletion requested on the web. Closing a notice keeps the request in **Account > Security** until stopped or applied. Only a password reset can be approved early. A web deletion checks the reviewed channel outcomes again when the wait ends. Deleting from the app still requires settling ownership first.

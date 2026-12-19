@@ -108,6 +108,8 @@ sealed interface EngineEvent {
     /** Messages not yet read on any of the account's devices, per conversation. */
     data class Unread(val counts: Map<Target, Int>) : EngineEvent
     data class LoginRefused(val refusal: String) : EngineEvent
+    data class MailPrompt(val step: String, val detail: String = "") : EngineEvent
+    class Email(val reply: MailReply) : EngineEvent
     data class SecondFactorNeeded(val totp: Boolean, val problem: String?) : EngineEvent
     /** The code to link this device with. Never logged. */
     class NeedsLink(val code: String) : EngineEvent {
@@ -226,6 +228,11 @@ sealed interface EngineEvent {
                 "Missed" -> Missed(counts(body))
                 "Unread" -> Unread(counts(body))
                 "LoginRefused" -> LoginRefused(body.jsonPrimitive.content)
+                "EmailPrompt" -> if (body is JsonPrimitive) MailPrompt(body.content) else {
+                    val (step, detail) = (body as JsonObject).entries.single()
+                    MailPrompt(step, detail.jsonPrimitive.content)
+                }
+                "Email" -> Email(json.decodeFromJsonElement<MailReply>(body))
                 "SecondFactorNeeded" -> json.decodeFromJsonElement<SecondFactorBody>(body).let { SecondFactorNeeded(it.totp, it.problem) }
                 "NeedsLink" -> NeedsLink(json.decodeFromJsonElement<CodeBody>(body).code)
                 "SignupPending" -> SignupPending(json.decodeFromJsonElement<AddressBody>(body).address)
@@ -585,7 +592,8 @@ enum class SignupMode {
 }
 
 @Serializable
-data class PendingSignup(val name: String, val note: String = "", @SerialName("requested_at") val requestedAt: Long = 0)
+data class PendingSignup(val name: String, val note: String = "", @SerialName("requested_at") val requestedAt: Long = 0,
+    @SerialName("verified_at") val verifiedAt: Long? = null)
 
 @Serializable
 data class PendingBot(val name: String, val about: String = "", @SerialName("requested_at") val requestedAt: Long = 0)

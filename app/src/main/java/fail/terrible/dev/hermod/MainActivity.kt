@@ -184,6 +184,7 @@ class MainActivity : ComponentActivity() {
                 destructive = false,
             )
         }
+        if (loggedIn) fail.terrible.dev.hermod.ui.MailNotices(state.mail)
         when {
             about -> AboutScreen(onBack = { about = false })
             settings && loggedIn -> SettingsScreen(state, onBack = { settings = false })
