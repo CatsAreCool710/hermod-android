@@ -153,7 +153,7 @@ fun AdminScreen(state: ConnectionState, start: AdminPage? = null, onBack: () -> 
                         AdminPage.ACCOUNTS -> AccountsPage(admin, state.role)
                         AdminPage.BOTS -> BotsPage(admin)
                         AdminPage.MESSAGES -> MessagesPage()
-                        AdminPage.SETTINGS -> ServerSettingsPage(admin.settings)
+                        AdminPage.SETTINGS -> { MailSettings(state.mail); ServerSettingsPage(admin.settings) }
                         AdminPage.SERVER -> ServerPage(state)
                         null -> Unit
                     }
@@ -193,7 +193,8 @@ private fun AdminPages(state: ConnectionState, cameFrom: AdminPage?, open: (Admi
 private fun SignupsPage(admin: AdminState) {
     Heading(stringResource(R.string.admin_waiting))
     ItemsWithButtons(admin.pending, stringResource(R.string.admin_none_waiting), { p ->
-        if (p.note.isBlank()) p.name else stringResource(R.string.admin_signup_note, p.name, p.note)
+        val line = if (p.note.isBlank()) p.name else stringResource(R.string.admin_signup_note, p.name, p.note)
+        if (p.verifiedAt == null) line else stringResource(R.string.mail_verified_request, line)
     }) { p ->
         KitButton(
             icon = Icons.Filled.Check, label = stringResource(R.string.admin_approve),

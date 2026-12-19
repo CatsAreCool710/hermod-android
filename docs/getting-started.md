@@ -200,3 +200,9 @@ with push**, to turn it off, and **Push app**, with more than one.
 
 **Exit**, in **More options** or the notification, disconnects and closes
 Hermod until you open it again. You stay logged in.
+
+## Verification and recovery
+
+When creating an account, check **I agree to the server's rules** after reading any rules. If asked for your email, enter the address even with an invite. Paste the six-digit code within 15 minutes. Five wrong tries end it. Choose **Send again** after a minute if necessary. The account expires after 24 hours without verification.
+
+For **Forgot password**, enter your Hermod address first. Type the verified email address again and enter the code and any required authenticator or backup code. Set and confirm the new password. The wait is normally an hour. A device already logged in can cancel the reset or approve it sooner. Other sessions end when the password changes. Passkeys and two-step verification stay in place. To get keys back, use another device or recovery words. Starting over changes the keys and contacts must accept them again.

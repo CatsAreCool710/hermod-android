@@ -79,6 +79,7 @@ fun ConnectionState.contact(target: Target): Contact? = find(target) as? Contact
 /** Where the session stands, for the screens to follow. */
 data class ConnectionState(
     val phase: Phase = Phase.LOGGED_OUT,
+    val mail: MailState = MailState(),
     /** The address logged in to, or being logged in to. */
     val address: String = "",
     val channels: List<Channel> = emptyList(),
@@ -297,6 +298,29 @@ object Connection {
         if (!hasSavedLogin(context)) return false
         start(context, address, server, LoginSecret.Saved, stayLoggedIn = true, keepTrying = true)
         return true
+    }
+
+    fun forgotPassword(context: Context, address: String, server: String) =
+        start(context, address, server, LoginSecret.Reset, stayLoggedIn = false, keepTrying = false)
+
+    fun answerMail(text: String) {
+        mutableState.update { it.copy(mail = it.mail.copy(prompt = null)) }
+        command("EmailAnswer", JsonPrimitive(text))
+    }
+
+    fun dismissMail() {
+        mutableState.update { s ->
+            val mail = s.mail
+            s.copy(mail = when {
+                mail.notices.isNotEmpty() -> mail.copy(notices = mail.notices.drop(1))
+                mail.rules != null -> mail.copy(rules = null)
+                else -> mail.copy(problem = null, sent = false)
+            })
+        }
+    }
+
+    fun mail(action: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}) {
+        command("Email", buildJsonObject { put("action", action); fields() })
     }
 
     fun logInWithPassword(context: Context, address: String, server: String, password: String, stayLoggedIn: Boolean) =
@@ -1196,6 +1220,12 @@ object Connection {
                 is EngineEvent.Lists -> s.copy(channels = event.channels, contacts = event.contacts)
                 is EngineEvent.Missed -> s.copy(missed = event.counts).also { if (cleared(s, it)) later(::cancelMessages) }
                 is EngineEvent.Unread -> s.copy(unread = event.counts).also { if (cleared(s, it)) later(::cancelMessages) }
+                is EngineEvent.MailPrompt -> s.copy(mail = s.mail.copy(prompt = event))
+                is EngineEvent.Email -> s.copy(mail = s.mail.receive(event.reply)).also {
+                    if (event.reply.event == "changed") later {
+                        appContext?.let { c -> say(c.getString(fail.terrible.dev.hermod.R.string.mail_changed)) }
+                    }
+                }
                 is EngineEvent.SecondFactorNeeded -> s.copy(
                     phase = ConnectionState.Phase.SECOND_FACTOR,
                     totp = event.totp,

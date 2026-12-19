@@ -10,6 +10,32 @@ import org.junit.Test
 /** The engine's events, as hermod-core writes them for the control socket. */
 class EngineEventTest {
     @Test
+    fun rulesAndCodePromptsPreserveTheirLabels() {
+        val rules = EngineEvent.parse("""{"EmailPrompt":{"Rules":"Be kind."}}""") as EngineEvent.MailPrompt
+        assertEquals("Be kind.", rules.detail)
+        assertEquals("Code", (EngineEvent.parse("""{"EmailPrompt":{"Code":"Check your email."}}""") as EngineEvent.MailPrompt).step)
+        assertEquals("Address", (EngineEvent.parse("""{"EmailPrompt":"Address"}""") as EngineEvent.MailPrompt).step)
+    }
+
+    @Test
+    fun aDismissedClosureCanStillBeStoppedButNeverApproved() {
+        val msg = EngineEvent.parse("""{"Email":{"event":"notice","pending":{"kind":"closure","id":"first","applies_at":1200}}}""") as EngineEvent.Email
+        val noticed = MailState().receive(msg.reply)
+        assertTrue(!noticed.notices.single().approvable)
+        val dismissed = noticed.copy(notices = emptyList())
+        assertEquals("first", dismissed.status.pending.single().id)
+        val ready = MailPending("reset", "second", 1500)
+        val requested = ready.copy(at = null)
+        val both = dismissed.receive(MailReply("notice", pending = requested))
+        assertTrue(!both.notices.single().approvable)
+        val updated = both.receive(MailReply("notice", pending = ready))
+        assertTrue(updated.notices.single().approvable)
+        assertEquals(2, updated.status.pending.size)
+        val after = updated.receive(MailReply("status", status = MailStatus()))
+        assertTrue(after.status.pending.isEmpty() && after.notices.isEmpty())
+    }
+
+    @Test
     fun makingAnAccountLocalReturnsOnlyTheConfirmedReview() {
         val command = """{"SetLocalAccount":{"on":true,"review":"AAECAwQFBgcICQoLDA0ODw"}}"""
         val event = EngineEvent.parse(

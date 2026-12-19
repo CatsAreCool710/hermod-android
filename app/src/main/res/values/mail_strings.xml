@@ -1,0 +1,35 @@
+<resources>
+    <string name="mail_forgot">Forgot password</string>
+    <string name="mail_rules">Server rules</string>
+    <string name="mail_address">Email address</string>
+    <string name="mail_code">Enter the code we emailed to you</string>
+    <string name="mail_second">Authenticator code or backup code</string>
+    <string name="mail_confirm">Confirm password</string>
+    <string name="mail_agree">I agree to the server\'s rules</string>
+    <string name="mail_continue">Continue</string>
+    <string name="mail_again">Send again</string>
+    <string name="mail_closure">Someone asked to delete your account on the web.</string>
+    <string name="mail_reset">Someone asked to reset your password by email.</string>
+    <string name="mail_due">%1$s It takes effect at %2$s.</string>
+    <string name="mail_security">Email and account security</string>
+    <string name="mail_stop">Stop it</string>
+    <string name="mail_approve">Approve it now</string>
+    <string name="mail_sent">Test email sent.</string>
+    <string name="mail_verified">Email verified on %1$s</string>
+    <string name="mail_remove">Remove email address</string>
+    <string name="mail_none">No verified email address</string>
+    <string name="mail_change">Change email address</string>
+    <string name="mail_verify">Verify code</string>
+    <string name="mail_ready">Email delivery is configured.</string>
+    <string name="mail_unavailable">Email delivery is off.</string>
+    <string name="mail_require">Require a verified email address</string>
+    <string name="mail_allow_reset">Password reset by email</string>
+    <string name="mail_wait">Seconds before reset or web deletion, 0 to 604800</string>
+    <string name="mail_limit">Accounts per address</string>
+    <string name="mail_save">Save email settings and rules</string>
+    <string name="mail_test">Send a test email</string>
+    <string name="mail_changed">Your email verification changed. Check Account > Security.</string>
+    <string name="mail_verified_request">%1$s, email verified</string>
+    <string name="mail_remove_question">Remove your verified address? You will need to verify an address again before you can reset your password by email.</string>
+    <string name="mail_stop_named">Stop it. %1$s</string>
+</resources>

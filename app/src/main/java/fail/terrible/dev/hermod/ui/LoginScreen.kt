@@ -76,7 +76,7 @@ fun LoginScreen(state: ConnectionState, onAbout: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (state.phase) {
-                Phase.CONNECTING -> Connecting(state)
+                Phase.CONNECTING -> state.mail.prompt?.let { MailPromptPage(it) } ?: Connecting(state)
                 Phase.SECOND_FACTOR -> SecondFactor(state)
                 else -> if (browserStep != BrowserLoginFlow.Step.Idle) {
                     BrowserLoginPane(browserStep)
@@ -209,6 +209,12 @@ private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
         onCheckedChange = { stay = it },
     )
     KitButton(icon = Icons.AutoMirrored.Filled.Login, label = stringResource(R.string.login_button), style = ButtonStyle.FILLED, onClick = logIn)
+    KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.mail_forgot), onClick = {
+        if (address.isBlank()) problem = needsAddress else {
+            password = ""
+            Connection.forgotPassword(context, address.trim(), server.trim())
+        }
+    })
 
     Text(stringResource(R.string.login_browser_about))
     KitButton(

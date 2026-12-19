@@ -10,6 +10,22 @@ import org.junit.Test
 
 class HeadsetHoldTest {
     @Test
+    fun aRapidReplyNeedsAnotherPress() {
+        val events = mutableListOf<String>()
+        val hold = HeadsetHold({ events += "ask" }, { events += "stop" })
+        hold.press(false)
+        hold.release()
+        // While the previous turn ends, a busy press cannot carry over.
+        hold.press(true)
+        hold.ended()
+        hold.release()
+        assertEquals(listOf("ask", "stop"), events)
+        hold.press(false)
+        hold.release()
+        assertEquals(listOf("ask", "stop", "ask", "stop"), events)
+    }
+
+    @Test
     fun releaseCancelsAWaitingPressExactlyOnce() {
         val events = mutableListOf<String>()
         val hold = HeadsetHold({ events += "ask" }, { events += "stop" })
