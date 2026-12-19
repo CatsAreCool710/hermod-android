@@ -325,6 +325,7 @@
     <string name="keep_history_logged_out">Log in to choose how long the server keeps your history.</string>
     <string name="new_channel_talk_limit">Talk time limit, in seconds</string>
     <string name="new_channel_talk_limit_about">0 uses the server\'s limit.</string>
+    <string name="new_channel_talk_limit_server">0 uses the server\'s limit, %1$d seconds. It allows nothing longer.</string>
     <string name="new_channel_title">New channel</string>
     <string name="new_channel_title_private">New private channel</string>
     <string name="new_channel_title_public">New public channel</string>

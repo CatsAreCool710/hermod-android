@@ -263,6 +263,9 @@ A conversation has its own **Keep on the server for**, in its
   - **Speak with**: your **Screen reader** (to start with), or **Text-to-speech**, Android's
     speech engine at the accessibility volume, which works even if the
     screen reader stops reading announcements.
+- **Tabs**: **Show Private channels**, **Show Public channels**, **Show
+  Local channels** and **Show Requests**, all on to start with. Turn one
+  off to leave its tab out on this phone. **Contacts** is always shown.
 - **Vision**: **Theme**, including high contrast dark and light; **Easier-
   to-read font**, where letters like I, l and 1 look different; **Do not
   dim text**; and **Thicker focus outline**, for a keyboard or switch.

@@ -214,7 +214,7 @@ private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDi
                 { fromOtherServers = it },
             )
         }
-        TalkLimitField(talkLimit) { talkLimit = it }
+        TalkLimitField(talkLimit, server = state.serverTalk) { talkLimit = it }
         WelcomeField(welcome) { welcome = it }
         KitField(
             value = invite,
@@ -341,14 +341,22 @@ private fun MotdDialog(state: ConnectionState, onDismiss: () -> Unit) {
     }
 }
 
-/** A channel's talk time limit in seconds, 0 for the server's: when making one or changing it. */
+/**
+ * A channel's talk time limit in seconds, 0 for the server's: when making one or changing it.
+ * [server] is the server's own limit when known (0 if not): nothing longer is taken, since the
+ * server would cut it to its own.
+ */
 @Composable
-internal fun TalkLimitField(seconds: Int, onCommit: (Int) -> Unit) = KitNumberField(
+internal fun TalkLimitField(seconds: Int, server: Int = 0, onCommit: (Int) -> Unit) = KitNumberField(
     value = seconds,
-    range = 0..600,
+    range = 0..(if (server > 0) server else 600),
     onCommit = onCommit,
     label = stringResource(R.string.new_channel_talk_limit),
-    hint = stringResource(R.string.new_channel_talk_limit_about),
+    hint = if (server > 0) {
+        stringResource(R.string.new_channel_talk_limit_server, server)
+    } else {
+        stringResource(R.string.new_channel_talk_limit_about)
+    },
 )
 
 /** A channel's welcome, said to each who joins: when making one or changing it. */

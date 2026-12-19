@@ -606,6 +606,21 @@ private fun AccessibilityPage() {
         { v -> set { it.copy(speakWith = v) } },
     )
 
+    Heading(stringResource(R.string.a11y_tabs))
+    // Every tab shows to start with; Contacts always does.
+    for ((tab, name) in listOf(
+        MainTab.PRIVATE to R.string.tab_private_full,
+        MainTab.PUBLIC to R.string.tab_public_full,
+        MainTab.LOCAL to R.string.tab_local_full,
+        MainTab.REQUESTS to R.string.tab_requests,
+    )) {
+        SwitchRow(
+            label = stringResource(R.string.a11y_show_tab, stringResource(name)),
+            checked = tab.name !in p.tabsOff,
+            onCheckedChange = { v -> set { it.copy(tabsOff = if (v) it.tabsOff - tab.name else it.tabsOff + tab.name) } },
+        )
+    }
+
     Heading(stringResource(R.string.a11y_vision))
     Heading(stringResource(R.string.a11y_theme), style = MaterialTheme.typography.titleSmall)
     RadioGroup(

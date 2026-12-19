@@ -31,35 +31,36 @@ data class TabsInput(
     val missed: Map<Target, Int>,
     val unread: Map<Target, Int>,
     val waitingRequests: Int,
-    /** The server's public list has channels of this server only. */
-    val serverLocal: Boolean = false,
     /** The account is local to its server. */
     val localAccount: Boolean = false,
+    /** The tabs turned off on this phone; Contacts never is. */
+    val off: Set<MainTab> = emptySet(),
 ) {
     companion object {
-        fun of(state: ConnectionState) = TabsInput(
+        fun of(state: ConnectionState, off: Set<String> = emptySet()) = TabsInput(
             channels = state.channels,
             contactTargets = state.contacts.map { it.target },
             missed = state.missed,
             unread = state.unread,
             // One for each request and invitation, and each channel's requests to join.
             waitingRequests = state.invitations.size + state.contactRequests.size + state.channels.sumOf { it.asking },
-            serverLocal = state.serverLocal,
             localAccount = state.localAccount,
+            off = MainTab.entries.filter { it != MainTab.CONTACTS && it.name in off }.toSet(),
         )
     }
 }
 
 object MainTabs {
     /**
-     * The tabs shown, in order (hermod-core's `Shown::shows`): Local only while the account is in
-     * a local channel or the server lists one; Public, for an account local to its server, only
-     * while it still has one. The others always.
+     * The tabs shown, in order (hermod-core's `Shown::shows`): every one to start with, except
+     * Public for an account local to its server once it has none left, and those turned off on
+     * this phone. Contacts always.
      */
     fun shown(input: TabsInput): List<MainTab> = MainTab.entries.filter { tab ->
-        when (tab) {
-            MainTab.LOCAL -> has(tab, input) || input.serverLocal
-            MainTab.PUBLIC -> has(tab, input) || !input.localAccount
+        when {
+            tab == MainTab.CONTACTS -> true
+            tab in input.off -> false
+            tab == MainTab.PUBLIC -> has(tab, input) || !input.localAccount
             else -> true
         }
     }

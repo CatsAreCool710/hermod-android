@@ -29,19 +29,17 @@ class MainTabsTest {
     ) = TabsInput(channels, contacts, missed, unread, requests)
 
     @Test
-    fun mostPeopleSeeFourTabsAndLocalOnlyWhenItHasSomething() {
+    fun everyTabShowsUntilTurnedOffAndContactsAlways() {
+        val all = listOf(MainTab.CONTACTS, MainTab.PRIVATE, MainTab.PUBLIC, MainTab.LOCAL, MainTab.REQUESTS)
+        assertEquals(all, MainTabs.shown(input()))
+        // Empty tabs stay, Local included.
+        assertEquals(all, MainTabs.shown(input(channels = emptyList(), contacts = emptyList())))
+        // Turned off on this phone: gone, but Contacts can't be.
+        val off = setOf(MainTab.LOCAL.name, MainTab.CONTACTS.name, MainTab.REQUESTS.name)
         assertEquals(
-            listOf(MainTab.CONTACTS, MainTab.PRIVATE, MainTab.PUBLIC, MainTab.REQUESTS),
-            MainTabs.shown(input()),
+            listOf(MainTab.CONTACTS, MainTab.PRIVATE, MainTab.PUBLIC),
+            MainTabs.shown(input().copy(off = TabsInput.of(fail.terrible.dev.hermod.engine.ConnectionState(), off).off)),
         )
-        // In a local channel, or the server lists one: Local too, before Requests.
-        assertEquals(
-            listOf(MainTab.CONTACTS, MainTab.PRIVATE, MainTab.PUBLIC, MainTab.LOCAL, MainTab.REQUESTS),
-            MainTabs.shown(input(channels = listOf(lobby, here))),
-        )
-        assertTrue(MainTab.LOCAL in MainTabs.shown(input().copy(serverLocal = true)))
-        // Empty tabs stay, but for Local.
-        assertEquals(4, MainTabs.shown(input(channels = emptyList(), contacts = emptyList())).size)
     }
 
     @Test

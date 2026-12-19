@@ -180,6 +180,8 @@
     <string name="tab_private_full">Private channels</string>
     <string name="tab_public_full">Public channels</string>
     <string name="tab_local_full">Local channels</string>
+    <string name="a11y_tabs">Tabs</string>
+    <string name="a11y_show_tab">Show %1$s</string>
     <string name="lists_no_private">No private channels yet.</string>
     <string name="lists_no_public">No public channels yet.</string>
     <string name="lists_no_local">No local channels yet.</string>

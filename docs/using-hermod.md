@@ -8,13 +8,17 @@ screen:
 - **Contacts**: your contacts.
 - **Private**: your private channels.
 - **Public**: your public channels.
-- **Local**: channels on your own server only. This tab is there only
-  when you're in one, or when your server has any.
+- **Local**: channels on your own server only.
 - **Requests**: channel invitations, contact requests, and requests to
   join channels you help run.
 
 An account local to its server has no **Public** tab unless it's in a
 public channel; see [Local to this server](settings.md#privacy).
+
+You can turn any tab but **Contacts** off on this phone, in **Settings >
+Accessibility > Tabs**: **Show Private channels**, **Show Public
+channels**, **Show Local channels** and **Show Requests** are all on to
+start with.
 
 A tab with something new says how much in its name, such as "Private
 channels, 2 new". On **Contacts** and the channel tabs that's how many
@@ -131,7 +135,8 @@ every tab, in this order:
   create one. Only server Admins and Owners can. A channel always
   keeps its kind, even after a key change. For a private
   channel, **A private channel takes people from**: **This server only**,
-  the default, or **Other servers too**; a talk time limit; a welcome
+  the default, or **Other servers too**; a talk time limit, up to your
+  server's own, which the field's hint gives in seconds; a welcome
   message; and people to invite. Under the kinds, how many of that kind
   you have and may have, such as "Private channels: 2 of 25 used." A name
   that is, or looks like, a public channel's on your server's list is

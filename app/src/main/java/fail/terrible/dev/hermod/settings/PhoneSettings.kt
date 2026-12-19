@@ -80,6 +80,8 @@ data class PhoneSettings(
     /** Controls take touches over 56 dp instead of 48. */
     val largerTargets: Boolean = false,
     val keepScreenOn: Boolean = false,
+    /** The tabs turned off on this phone, by name ([MainTab]); Contacts is always shown. */
+    val tabsOff: Set<String> = emptySet(),
     /** A colored frame around the screen for a new message or voice message, while Hermod is open. */
     val flashScreen: Boolean = false,
     /** The camera light blinks twice for one. */

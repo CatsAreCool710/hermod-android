@@ -170,6 +170,8 @@ data class ConnectionState(
     val vox: Boolean = false,
     /** What the server is called, if its owners named it. */
     val serverName: String? = null,
+    /** The server's talk time limit in seconds, from its welcome; 0 before one came. */
+    val serverTalk: Int = 0,
     /** Who can hear a conversation, last asked for. */
     val audience: AudienceInfo? = null,
     /** A channel's link, last asked for, to share. */
@@ -185,8 +187,6 @@ data class ConnectionState(
     val retention: Map<Target, Retention> = emptyMap(),
     /** Keep my history for, and the most the server keeps; null until logged in. */
     val keep: EngineEvent.Keep? = null,
-    /** The server's public list has channels of this server only (Local channels is shown). */
-    val serverLocal: Boolean = false,
     /** This account is local to its server, and whether its admins set that. */
     val localAccount: Boolean = false,
     val localLocked: Boolean = false,
@@ -1175,7 +1175,6 @@ object Connection {
                     adminState = event.state,
                     openedReport = s.openedReport?.takeIf { it.detail.summary in event.state.reports },
                 )
-                is EngineEvent.ServerLists -> s.copy(serverLocal = event.local)
                 is EngineEvent.ChannelLimits -> s.copy(channelLimits = event.limits)
                 is EngineEvent.LocalAccount -> s.copy(localAccount = event.on, localLocked = event.locked)
                 is EngineEvent.Question -> s.also { later { mutableQuestions.value += event } }
@@ -1190,6 +1189,7 @@ object Connection {
                 is EngineEvent.Deafened -> s.copy(deafened = event.on)
                 is EngineEvent.Vox -> s.copy(vox = event.on)
                 is EngineEvent.ServerName -> s.copy(serverName = event.name)
+                is EngineEvent.ServerTalkLimit -> s.copy(serverTalk = event.seconds)
                 is EngineEvent.Audience -> s.copy(audience = event.audience)
                 is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private, event.about))
                 is EngineEvent.ChannelLinks -> s.copy(channelLinks = s.channelLinks + (event.channel to event))

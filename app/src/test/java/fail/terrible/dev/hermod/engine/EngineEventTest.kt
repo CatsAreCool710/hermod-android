@@ -246,7 +246,7 @@ class EngineEventTest {
 
     @Test
     fun readsTheServersListsTheAccountsReachAndQuestions() {
-        assertEquals(EngineEvent.ServerLists(true), EngineEvent.parse("""{"ServerLists":{"local":true}}"""))
+        assertEquals(EngineEvent.ServerTalkLimit(60), EngineEvent.parse("""{"ServerTalkLimit":60}"""))
         assertEquals(
             EngineEvent.LocalAccount(on = true, locked = true, domain = "example.org"),
             EngineEvent.parse("""{"LocalAccount":{"on":true,"locked":true,"domain":"example.org"}}"""),

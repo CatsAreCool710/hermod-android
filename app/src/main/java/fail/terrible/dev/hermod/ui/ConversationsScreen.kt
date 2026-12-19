@@ -60,6 +60,7 @@ import fail.terrible.dev.hermod.ui.kit.InfoDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -169,7 +170,8 @@ fun ConversationsScreen(state: ConnectionState, menu: MainMenu) {
 private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -> Unit) {
     val res = LocalContext.current.resources
     val context = LocalContext.current
-    val input = TabsInput.of(state)
+    val phone by fail.terrible.dev.hermod.settings.Phone.settings.collectAsState()
+    val input = TabsInput.of(state, phone.tabsOff)
     val shown = MainTabs.shown(input)
     var chosen by rememberSaveable { mutableStateOf(MainTab.CONTACTS) }
     val tab = chosen.takeIf { it in shown } ?: shown.first()
