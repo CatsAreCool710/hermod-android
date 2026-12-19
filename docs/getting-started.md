@@ -79,6 +79,13 @@ page asks for it instead.
 code or link if the server needs one (or **Scan a QR code** for the
 invite's QR code), and a note for the server's Admins, for servers where
 Admins approve new accounts. **Back to log in** returns to the login form.
+**About this server** shows, under the heading **About this server**,
+what the server in the address you typed (or the invite's server) says
+about itself, one line of text each: its name, description, who can sign
+up, languages, location, contact, how to reach its staff, the number of
+accounts and blocked servers if it publishes them, the web addresses of
+its pages, and its version. It says "Reading what the server for ...
+says about itself…" first. The server's logo is never shown.
 
 Some names are reserved, in any letter case and in any spelling that
 looks like them, such as `R00T`: admin, administrator, owner,

@@ -279,6 +279,13 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
     KitField(value = invite, onValueChange = { invite = it }, label = stringResource(R.string.signup_invite), hint = stringResource(R.string.signup_invite_about), kind = FieldKind.PASSWORD, modifier = Modifier.fillMaxWidth())
     KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.qr_scan), onClick = scan)
     parsedInvite?.domain?.let { Text(stringResource(R.string.signup_invite_for, it)) }
+    // What the server says about itself, before signing up there.
+    var aboutServer by rememberSaveable { mutableStateOf<String?>(null) }
+    KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.server_info_open), description = stringResource(R.string.server_info_open_about), onClick = {
+        aboutServer = serverToAsk(address, parsedInvite?.domain)
+        if (aboutServer == null) problem = needsAddress
+    })
+    aboutServer?.let { ServerInfoSection(it) }
     KitField(value = note, onValueChange = { note = it }, label = stringResource(R.string.signup_note), hint = stringResource(R.string.signup_note_about), singleLine = false, modifier = Modifier.fillMaxWidth())
     KitField(value = server, onValueChange = { server = it }, label = stringResource(R.string.login_server), hint = stringResource(R.string.login_server_hint), kind = FieldKind.HOST, modifier = Modifier.fillMaxWidth())
     KitButton(icon = Icons.Filled.PersonAdd, label = stringResource(R.string.signup_button), style = ButtonStyle.FILLED, onClick = {

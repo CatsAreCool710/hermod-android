@@ -534,10 +534,20 @@
     <string name="vox_sensitivity_very_high">Very high</string>
     <string name="vox_sensitivity_very_high_about">Quiet speech too, for a quiet room or a soft voice.</string>
     <string name="account_server_name">Server: %1$s</string>
+    <string name="server_info_heading">About this server</string>
+    <string name="server_info_open">About this server</string>
+    <string name="server_info_open_about">What the server in the address says about itself, before you sign up there</string>
+    <string name="server_info_account_about">What your server says about itself: its description, sign-ups, languages, contact and pages</string>
+    <string name="server_info_reading">Reading what the server for %1$s says about itself…</string>
     <!-- The owners' Server settings page. -->
     <string name="server_settings">Server settings</string>
     <string name="server_settings_name">Server name</string>
     <string name="server_settings_name_about">Shown when people log in. Leave it empty for none.</string>
+    <string name="server_settings_description">Description</string>
+    <string name="server_settings_description_about">A sentence or two, at most 300 characters, shown on the server\'s web pages and before people sign up. Leave it empty for none.</string>
+    <string name="server_settings_accent">Web pages\' accent color, light theme</string>
+    <string name="server_settings_accent_dark">Web pages\' accent color, dark theme</string>
+    <string name="server_settings_accent_about">The color of links and buttons on the server\'s web pages, such as #1d4ed8. Leave it empty for Hermod\'s. The server refuses a color too faint to read against that theme\'s background.</string>
     <string name="server_settings_talk_about">1 to 600. Channels can set a shorter limit.</string>
     <string name="server_settings_history">Server history for offline members</string>
     <string name="server_settings_text_days">Days text messages are kept</string>
