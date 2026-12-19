@@ -238,6 +238,10 @@ cancel immediately, even on a headset. With one-press talking, press
 again to cancel. The accessibility actions and the notification also
 let you cancel. A late answer cannot turn the microphone on.
 
+You can answer as soon as the other person lets go. If some of their
+last voice packets are missing, Hermod waits up to 60 milliseconds for
+them. Your reply ends that wait immediately.
+
 Your device can finish a pending removal before it talks. It holds
 messages, receipts and voice notes until it has checked the new group.
 If everyone in a private channel needs replacing, you may have to wait
