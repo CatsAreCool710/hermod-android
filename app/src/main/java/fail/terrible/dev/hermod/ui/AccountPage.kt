@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material.icons.filled.Password
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Key
@@ -61,6 +62,12 @@ fun AccountPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
     val uri = LocalUriHandler.current
     Text(state.address)
     state.serverName?.let { Text(stringResource(R.string.account_server_name, it)) }
+    var aboutServer by rememberSaveable { mutableStateOf(false) }
+    if (aboutServer) {
+        ServerInfoSection(state.address)
+    } else {
+        KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.server_info_open), description = stringResource(R.string.server_info_account_about), onClick = { aboutServer = true })
+    }
     for (p in listOf(
         SettingsPage.ACCOUNT_PROFILE, SettingsPage.ACCOUNT_LISTENING, SettingsPage.ACCOUNT_HISTORY,
         SettingsPage.ACCOUNT_SECURITY, SettingsPage.ACCOUNT_DEVICES, SettingsPage.ACCOUNT_INVITES,

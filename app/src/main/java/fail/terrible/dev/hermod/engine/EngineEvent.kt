@@ -524,6 +524,12 @@ data class AdminState(
 @Serializable
 data class ServerSettings(
     val name: String? = null,
+    /** A sentence or two on the web pages and before people sign up. */
+    val description: String? = null,
+    /** The web pages' color for links and buttons, light theme, as #rrggbb; null for Hermod's. */
+    val accent: String? = null,
+    /** The same for the dark theme. */
+    @SerialName("accent_dark") val accentDark: String? = null,
     val signups: SignupMode = SignupMode.CLOSED,
     /** The talk time limit anywhere, in seconds. */
     @SerialName("talk_seconds") val talkSeconds: Int = 60,

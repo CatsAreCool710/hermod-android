@@ -19,6 +19,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ### Added
 
+- See what a server says about itself before you sign up, and later on the Account page: About this server, as text.
+- Owners set the server's description and the web pages' accent colors in Server settings.
 - Review ownership offers, successors, account closure and unmatched old channel copies before deciding.
 - Staff can hide a public channel, lock new joins and lift a specific suspension from a listing or a reviewed case.
 

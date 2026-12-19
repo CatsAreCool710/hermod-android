@@ -135,7 +135,11 @@ it:
 - **Announcements** (Admins): **Send to everyone**, and the **Message of
   the day**.
 - **Blocked channel names** (Admins): names no one can give a new channel.
-- **Server settings** (Owners): the server's name, **Who can sign up**
+- **Server settings** (Owners): the server's name, its **Description**
+  (shown on the web pages and before people sign up), the web pages'
+  accent colors for the light and dark themes, such as `#1d4ed8` (the
+  server refuses one too faint to read against that theme's background,
+  and says which), **Who can sign up**
   (anyone, anyone with Admin approval, or Admins only, though invites
   still work), the talk time limit, **Highest voice quality** (from
   Minimal to High; no one talks higher on the server), **Shortest voice

@@ -13,6 +13,10 @@ for a setting kept elsewhere opens it in its home, and says what it is now.
 
 ## Account
 
+Under your address and the server's name, **About this server** shows
+what your server says about itself, as before you signed up (see
+[getting started](getting-started.md)).
+
 - **Log out**: this phone forgets the login, and you need your password or
   another device to log in again.
 - **Name and status**: your **Display name**, shown to contacts and channel

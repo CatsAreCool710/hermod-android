@@ -628,6 +628,9 @@ private fun ServerSettingsPage(now: ServerSettings) {
     val tell = LocalFeedback.current
     val unchanged = stringResource(R.string.server_settings_unchanged)
     var name by rememberSaveable(now) { mutableStateOf(now.name.orEmpty()) }
+    var description by rememberSaveable(now) { mutableStateOf(now.description.orEmpty()) }
+    var accent by rememberSaveable(now) { mutableStateOf(now.accent.orEmpty()) }
+    var accentDark by rememberSaveable(now) { mutableStateOf(now.accentDark.orEmpty()) }
     var signups by rememberSaveable(now) { mutableStateOf(now.signups) }
     var talk by rememberSaveable(now) { mutableIntStateOf(now.talkSeconds) }
     var textDays by rememberSaveable(now) { mutableIntStateOf(now.history.textDays.asInt()) }
@@ -652,6 +655,12 @@ private fun ServerSettingsPage(now: ServerSettings) {
 
     KitField(value = name, onValueChange = { name = it }, label = stringResource(R.string.server_settings_name),
         hint = stringResource(R.string.server_settings_name_about), modifier = Modifier.fillMaxWidth())
+    KitField(value = description, onValueChange = { description = it }, label = stringResource(R.string.server_settings_description),
+        hint = stringResource(R.string.server_settings_description_about), singleLine = false, modifier = Modifier.fillMaxWidth())
+    KitField(value = accent, onValueChange = { accent = it }, label = stringResource(R.string.server_settings_accent),
+        hint = stringResource(R.string.server_settings_accent_about), modifier = Modifier.fillMaxWidth())
+    KitField(value = accentDark, onValueChange = { accentDark = it }, label = stringResource(R.string.server_settings_accent_dark),
+        hint = stringResource(R.string.server_settings_accent_about), modifier = Modifier.fillMaxWidth())
     ChoiceSetting(
         label = stringResource(R.string.admin_signup_mode),
         choices = listOf(
@@ -725,6 +734,13 @@ private fun ServerSettingsPage(now: ServerSettings) {
         val change = buildJsonObject {
             val typed = name.trim()
             if (typed != now.name.orEmpty()) put("name", typed)
+            val described = description.trim().replace(Regex("\\s+"), " ")
+            if (described != now.description.orEmpty()) put("description", described)
+            // The server checks each color's contrast and says which background one fails against.
+            val light = accent.trim().lowercase()
+            if (light != now.accent.orEmpty()) put("accent", light)
+            val dark = accentDark.trim().lowercase()
+            if (dark != now.accentDark.orEmpty()) put("accent_dark", dark)
             if (signups != now.signups) put("signups", EngineEvent.json.encodeToJsonElement(SignupMode.serializer(), signups))
             if (talk != now.talkSeconds) put("talk_seconds", talk)
             if (voiceQuality != now.voiceQuality) put("voice_quality", EngineEvent.json.encodeToJsonElement(VoiceQuality.serializer(), voiceQuality))
