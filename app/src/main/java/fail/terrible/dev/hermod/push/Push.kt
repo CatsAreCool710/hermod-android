@@ -18,7 +18,9 @@ import org.unifiedpush.android.connector.data.PushEndpoint
 import org.unifiedpush.android.connector.data.PushMessage
 
 /** Where pushes for this phone go, with the keys the server encrypts them to. */
-data class PushSubscription(val endpoint: String, val p256dh: String, val auth: String)
+class PushSubscription(val endpoint: String, val p256dh: String, val auth: String) {
+    override fun toString() = "PushSubscription(<redacted>)"
+}
 
 /**
  * Waking by push, through a push app the person chose: never the platform's own. While the phone is not connected, the
@@ -30,6 +32,11 @@ object Push {
     private const val PREFS = "push"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** Erase any subscription saved by an earlier build, including on a background start. */
+    fun clearSavedSubscription(context: Context) {
+        prefs(context).edit().remove("endpoint").remove("p256dh").remove("auth").remove("vapid").apply()
+    }
 
     /** The distributors installed, by package name; none means push can't be offered. */
     fun distributors(context: Context): List<String> = runCatching { UnifiedPush.getDistributors(context) }.getOrDefault(emptyList())
@@ -48,48 +55,25 @@ object Push {
         prefs(context).edit().putBoolean("enabled", on).apply()
         if (!on) {
             runCatching { UnifiedPush.unregister(context) }
-            subscription(context)?.let { Connection.pushUnsubscribe() }
-            prefs(context).edit().remove("endpoint").remove("p256dh").remove("auth").apply()
+            Connection.pushUnsubscribe()
             return
         }
         val chosen = distributor ?: current(context) ?: distributors(context).singleOrNull() ?: return
         runCatching { UnifiedPush.saveDistributor(context, chosen) }
         // Without the server's key yet, registering waits for it to come ([keyCame]).
         val key = vapid ?: return
-        prefs(context).edit().putString("vapid", key).apply()
         register(context, key)
     }
 
     /** Registers again, as after logging in with the server's [vapid] key. Does nothing while push is off. */
     fun register(context: Context, vapid: String?) {
         if (!enabled(context)) return
-        runCatching { UnifiedPush.register(context, vapid = vapid) }.onFailure { Log.w(TAG, "register: $it") }
+        runCatching { UnifiedPush.register(context, vapid = vapid) }.onFailure { Log.w(TAG, "Push registration failed.") }
     }
 
-    /**
-     * The server's push key came: register with it when push is on and it differs from the one
-     * registered with, as the distributor signs nothing but checks the key.
-     */
+    /** Ask the distributor after login. Only the home server persists the subscription. */
     fun keyCame(context: Context, key: String?) {
-        if (!enabled(context) || key == null) return
-        if (prefs(context).getString("vapid", null) == key && subscription(context) != null) return
-        prefs(context).edit().putString("vapid", key).apply()
-        register(context, key)
-    }
-
-    fun subscription(context: Context): PushSubscription? {
-        val p = prefs(context)
-        return PushSubscription(
-            p.getString("endpoint", null) ?: return null,
-            p.getString("p256dh", null) ?: return null,
-            p.getString("auth", null) ?: return null,
-        )
-    }
-
-    internal fun store(context: Context, s: PushSubscription?) {
-        val e = prefs(context).edit()
-        if (s == null) e.remove("endpoint").remove("p256dh").remove("auth") else e.putString("endpoint", s.endpoint).putString("p256dh", s.p256dh).putString("auth", s.auth)
-        e.apply()
+        if (key != null) register(context, key)
     }
 }
 
@@ -99,14 +83,13 @@ class HermodPushService : PushService() {
         // Pushes must be encrypted; an endpoint with no keys can't be used.
         val keys = endpoint.pubKeySet ?: return
         val s = PushSubscription(endpoint.url, keys.pubKey, keys.auth)
-        Push.store(applicationContext, s)
-        Connection.pushSubscribe(s)
+        if (Push.enabled(applicationContext)) Connection.pushSubscribe(s)
     }
 
     override fun onMessage(message: PushMessage, instance: String) {
         // Only what decrypted with this phone's keys counts; the content names no one, so only
         // its arrival matters: connect, and what was missed comes.
-        if (!message.decrypted) return
+        if (!message.decrypted || !Push.enabled(applicationContext)) return
         Log.i("HermodPush", "woken by a push")
         runCatching {
             applicationContext.startForegroundService(
@@ -122,11 +105,10 @@ class HermodPushService : PushService() {
     }
 
     override fun onRegistrationFailed(reason: FailedReason, instance: String) {
-        Log.w("HermodPush", "registration failed: $reason")
+        Log.w("HermodPush", "Push registration failed.")
     }
 
     override fun onUnregistered(instance: String) {
-        Push.store(applicationContext, null)
         Connection.pushUnsubscribe()
     }
 }

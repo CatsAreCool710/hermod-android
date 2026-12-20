@@ -39,6 +39,11 @@ to reach anyone when it matters. It's written with AI help; see
 - **Server and channel staff tools**: moderators, admins and owners, with
   reports, kicks, bans and the server's settings.
 
+For push notifications, your home server keeps one subscription for
+your saved login. It can link room watches to that login. Other servers
+send wake requests to your home server and never get your push address.
+Logging out removes the subscription and all its watches.
+
 ## Installing
 
 Hermod for Android needs Android 12 or later. It isn't in an app store:

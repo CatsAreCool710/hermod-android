@@ -17,6 +17,7 @@ class HermodApp : Application() {
         uniffi.hermod_mobile.setup(filesDir.path, SecretSafe(this))
         // The engine plays and records itself; the app takes focus and routes.
         uniffi.hermod_mobile.useAudioRouting(PhoneAudio(this))
+        fail.terrible.dev.hermod.push.Push.clearSavedSubscription(this)
         Notifications.createChannels(this)
         // This phone's settings and the engine's audio ones, for the service and the screens.
         fail.terrible.dev.hermod.settings.Phone.load(this)

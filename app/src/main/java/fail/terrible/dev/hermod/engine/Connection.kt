@@ -487,8 +487,6 @@ object Connection {
         watchNetwork(context.applicationContext)
         // This phone's history limits: the engine keeps them for the session and its reconnections.
         historyLimits(Phone.settings.value)
-        // Every time, so the server has this phone's push endpoint, if push is on.
-        fail.terrible.dev.hermod.push.Push.subscription(context)?.let { pushSubscribe(it) }
         // The service keeps it while Hermod is in the background.
         KeepAliveService.show(context)
     }
@@ -620,6 +618,7 @@ object Connection {
      * connected; the engine then watches each room it opens.
      */
     fun pushSubscribe(s: fail.terrible.dev.hermod.push.PushSubscription) {
+        if (stayingFor == null || state.value.pushKey == null) return
         command("PushSubscribe", buildJsonObject { put("endpoint", s.endpoint); put("p256dh", s.p256dh); put("auth", s.auth) })
     }
 
@@ -1117,7 +1116,10 @@ object Connection {
         val address = state.value.address
         // The server forgets this phone's push endpoint too, before the session ends: nothing
         // more is pushed here for an account no longer logged in.
-        if (forget) pushUnsubscribe()
+        if (forget) {
+            appContext?.let { fail.terrible.dev.hermod.push.Push.setEnabled(it, false) }
+            server("end_login")
+        }
         stop()
         synchronized(this) { speaker?.shutdown(); speaker = null }
         if (forget && address.isNotEmpty()) {
@@ -1258,8 +1260,10 @@ object Connection {
                 is EngineEvent.LoginLink -> s.copy(loginLink = ConnectionState.LoginLinkInfo(event.link, (event.seconds + 59) / 60))
                 is EngineEvent.LinkRequested -> s.copy(linkRequested = true)
                 is EngineEvent.PushKey -> s.copy(pushKey = event.key).also {
-                    // Registered again when the server's key is new, so pushes are signed by it.
-                    later { appContext?.let { c -> fail.terrible.dev.hermod.push.Push.keyCame(c, event.key) } }
+                    // Only a saved login can subscribe for background wake-ups.
+                    if (stayingFor != null) {
+                        later { appContext?.let { c -> fail.terrible.dev.hermod.push.Push.keyCame(c, event.key) } }
+                    }
                 }
                 is EngineEvent.TalkTargets -> s.copy(selected = event.selected, held = event.held)
                 is EngineEvent.Listening -> s.copy(listening = event.listening)
