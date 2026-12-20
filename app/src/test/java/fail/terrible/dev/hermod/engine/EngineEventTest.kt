@@ -124,6 +124,21 @@ class EngineEventTest {
     }
 
     @Test
+    fun aRefusalEndsOnlyThePressItAnswers() {
+        val lobby = Target(Target.Kind.CHANNEL, "Lobby")
+        val waiting = ConnectionState(requestedTalk = lobby)
+        val refused = EngineEvent.parse(
+            """{"Talking":{"on":false,"to":{"kind":"channel","name":"Lobby"},"scripted":false}}""",
+        ) as EngineEvent.Talking
+        assertEquals(ConnectionState(), waiting.answerTalk(refused))
+        val next = ConnectionState(requestedTalk = Target(Target.Kind.CHANNEL, "Garden"))
+        assertEquals(next, next.answerTalk(refused))
+        val talking = waiting.answerTalk(EngineEvent.Talking(true, lobby))
+        assertEquals(ConnectionState(talking = true, talkingTo = lobby), talking)
+        assertEquals(ConnectionState(), talking.answerTalk(refused))
+    }
+
+    @Test
     fun talkingAndTheChosenConversationAreRead() {
         val lobby = Target(Target.Kind.CHANNEL, "Lobby")
         assertEquals(

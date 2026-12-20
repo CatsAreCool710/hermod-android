@@ -1238,7 +1238,7 @@ object Connection {
                 is EngineEvent.Say -> s.also { later { say(event.text) } }
                 is EngineEvent.Warning -> s.copy(warning = event.text).also { later { say(event.text) } }
                 is EngineEvent.Notify -> s.also { later { appContext?.let { Notifications.notify(it, event.title, event.body) } } }
-                is EngineEvent.Talking -> s.copy(talking = event.on, talkingTo = event.to.takeIf { event.on }, requestedTalk = null)
+                is EngineEvent.Talking -> s.answerTalk(event)
                 is EngineEvent.History -> if (event.conversation == s.open) s.copy(history = event.items) else s
                 is EngineEvent.Item -> {
                     if (event.live && !event.item.own) {
@@ -1347,6 +1347,13 @@ object Connection {
         }
     }
 }
+
+/** A release can arrive after the next press for a different conversation. */
+internal fun ConnectionState.answerTalk(event: EngineEvent.Talking) = copy(
+    talking = event.on,
+    talkingTo = event.to.takeIf { event.on },
+    requestedTalk = requestedTalk?.takeIf { !event.on && event.to != null && event.to != it },
+)
 
 /** No reviewed form or evidence crosses an account, role or connection change. */
 internal fun ConnectionState.clearStaff() = copy(

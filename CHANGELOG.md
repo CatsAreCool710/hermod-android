@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Update the shared engine to use signed channel invitations, device time, confirmed edits and talk grants. A late release for another conversation preserves the current waiting indication. Record the protocol freeze rule for contributors.
+
 - Use one push subscription per saved login on the home server. Removing the login clears all its room watches.
 
 - Give the floor back as soon as the final voice packets arrive. Cancel an unanswered press without opening the microphone on a late grant. Update apps and servers together between turns.

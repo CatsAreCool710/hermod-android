@@ -7,6 +7,11 @@ on each other. Hermod shows each person only what their level allows.
 
 ## Managing a channel
 
+Wait for a change to be confirmed. If your connection drops before the
+channel answers, Hermod checks the signed result after reconnecting.
+If Hermod cannot confirm the change, review the staff and rules before
+trying again.
+
 **Manage channel…**, in a channel's **Conversation options**, is there for
 its staff. It shows the channel's staff and its settings, then:
 

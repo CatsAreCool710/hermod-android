@@ -242,6 +242,8 @@ removal is waiting, the button says you are waiting. Release it to
 cancel immediately, even on a headset. With one-press talking, press
 again to cancel. The accessibility actions and the notification also
 let you cancel. A late answer cannot turn the microphone on.
+A repeated start while waiting does not create a second request or
+start the microphone. A refusal clears the waiting indication.
 
 When you stop talking, the microphone stops sending new sound. Hermod
 sends the rest of your turn straight away. Your server can wait up to
@@ -383,6 +385,13 @@ device** or **Unpin on every device**, and **Pin on this phone**, **Unpin
 on this phone** or **Same pin as your account**.
 
 ### Invite links
+
+Hermod checks time limits against the phone’s clock. A clock warning at login means you should check the date and time on your device.
+
+A private link includes a fingerprint of the signed staff list. When
+joining a public channel by name, Hermod checks the Owner's signed
+creation record. If a chain is missing or inconsistent, the app tells
+you it is waiting. Ask for another link or try the name again later.
 
 **Invite link…** on a private channel asks:
 

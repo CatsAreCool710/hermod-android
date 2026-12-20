@@ -1,5 +1,9 @@
 # Working on Hermod for Android
 
+Keep protocol version 1 until the owner declares the freeze. Change
+the apps, server and protocol together without compatibility shims.
+After the freeze every incompatible wire change raises the version.
+
 ## Setting up
 
 Clone, then run the setup script once (on Windows, in Git Bash):
