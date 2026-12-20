@@ -116,7 +116,15 @@ internal fun ReportDialog(
             form.category,
             { form = form.copy(category = it) },
         )
+        Text(stringResource(R.string.report_privacy))
         Heading(stringResource(R.string.report_what_is_sent))
+        if (!person) {
+            SwitchRow(
+                label = stringResource(R.string.report_include_welcome),
+                checked = form.welcome,
+                onCheckedChange = { form = form.copy(welcome = it) },
+            )
+        }
         if (listed.isEmpty()) Text(stringResource(R.string.report_nothing_listed))
         for (i in listed) {
             val voice = i.kind is HistoryItem.Kind.Voice

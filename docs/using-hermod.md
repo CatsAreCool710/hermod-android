@@ -444,6 +444,13 @@ checked the words again.
 
 ### Reporting someone
 
+Staff can't read or hear your conversations. If someone reports a message, staff see what that person chose to send them.
+
+For a channel, the welcome message is selected if available. Turn off
+**Include the channel's welcome message if available** to leave it out.
+Review the recipients, attachments and retention periods before Send.
+Other servers and channel staff control their own copies.
+
 **Report…** on a contact, **Report** on someone's message, or reporting a
 channel, opens **Report** and the name **to** your server's **admins**:
 
@@ -468,7 +475,9 @@ channel, opens **Report** and the name **to** your server's **admins**:
 
 **Review…** shows the report exactly as it goes. Nothing is sent until
 **Send**; **Back** returns to the form. A report that couldn't be sent is
-kept as a draft: see [your reports](settings.md#privacy).
+kept as a draft. If the server changes how long it keeps reports before
+you send, open **Report drafts…** and choose **Review and send…** to
+check the new periods. See [your reports](settings.md#privacy).
 
 ## Listening
 

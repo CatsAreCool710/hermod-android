@@ -29,6 +29,7 @@ data class ReportForm(
     val picks: Set<Long> = emptySet(),
     /** The recordings of ticked voice messages go too. */
     val recordings: Boolean = true,
+    val welcome: Boolean = !person,
     /** The other server a person is on, which the report may be passed on to; null on this one. */
     val other: String? = null,
     val pass: Boolean = false,
@@ -57,8 +58,7 @@ data class ReportForm(
         put("items", buildJsonArray {
             picks.sorted().forEach { id -> add(buildJsonObject { put("item", id); put("audio", recordings) }) }
         })
-        // A channel's welcome goes with a report about it.
-        put("welcome", !person)
+        put("welcome", !person && welcome)
         put("forward", forward)
         put("forward_note", forward != "no" && passNote)
         put("channel_staff", toStaff && staffChannel != null)

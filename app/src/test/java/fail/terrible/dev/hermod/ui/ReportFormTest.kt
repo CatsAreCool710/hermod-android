@@ -51,6 +51,7 @@ class ReportFormTest {
         val r = ReportForm(false, "Den", den, ReportCategory.HATE, block = true, toStaff = true)
         assertNull(r.staffChannel)
         assertTrue(r.request()["welcome"]!!.jsonPrimitive.boolean)
+        assertFalse(r.copy(welcome = false).request()["welcome"]!!.jsonPrimitive.boolean)
         assertFalse(r.request()["block"]!!.jsonPrimitive.boolean)
         assertFalse(r.request()["channel_staff"]!!.jsonPrimitive.boolean)
     }

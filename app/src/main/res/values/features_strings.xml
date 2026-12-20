@@ -670,8 +670,10 @@
     <string name="report_intro_contact">%1$s may be able to tell it was you, since only you two are in this conversation.</string>
     <string name="report_intro_copy">What is sent is a copy in plain words and plain recordings: it is not proof of what was said.</string>
     <string name="report_what_happened">What happened</string>
+    <string name="report_privacy">Staff can\'t read or hear your conversations. If someone reports a message, staff see what that person chose to send them.</string>
+    <string name="report_include_welcome">Include the channel\'s welcome message if available</string>
     <string name="report_what_is_sent">What will be sent</string>
-    <string name="report_nothing_listed">Nothing here to send: only your note goes.</string>
+    <string name="report_nothing_listed">No messages are available to select.</string>
     <string name="report_not_downloaded">%1$s, recording not on this device: Play the recording downloads it</string>
     <string name="report_play">Play the recording</string>
     <string name="report_play_named">Play the recording: %1$s</string>
