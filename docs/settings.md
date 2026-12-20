@@ -88,15 +88,15 @@ page, for things only it has, such as passkeys and two-step verification.
   silence of**, from half a second up. Off to start with. It's also in
   **More options**.
 - **Network**: **Voice quality**, from Minimal (about 6 kbit/s, robotic and
-  a quarter of a second later) to High (about 134 kbit/s in 10 ms packets).
+  a quarter of a second later) to High (about 137 kbit/s in 10 ms packets).
   **Auto**, the default, uses Standard, lowers it a step at a time on a
   poor connection down to Minimal, and raises it again once the
   connection recovers; it never chooses Medium or High. A server or
   channel may allow less than you choose.
 - **Voice packets**: **Automatic**, the default, sends 10 ms packets while
   your connection keeps up and 20 or 40 ms ones while it does not.
-  **10 ms** has the least delay; **20 ms** uses about 43 kbit/s less;
-  **40 ms** about 64 kbit/s less at Standard, and High goes in 20 ms.
+  **10 ms** has the least delay; **20 ms** uses about 44 kbit/s less;
+  **40 ms** about 67 kbit/s less at Standard, and High goes in 20 ms.
   Only Standard and High use these lengths. A server may not allow the
   shortest.
 

@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Give the floor back as soon as the final voice packets arrive. Cancel an unanswered press without opening the microphone on a late grant. Update apps and servers together between turns.
+
 - A new channel's talk time limit goes no higher than the server's own, which its hint says.
 - The Local tab shows to start with, like the others, and each tab but Contacts can be turned off in **Settings > Accessibility > Tabs**.
 

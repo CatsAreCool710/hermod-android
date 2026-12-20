@@ -243,9 +243,11 @@ cancel immediately, even on a headset. With one-press talking, press
 again to cancel. The accessibility actions and the notification also
 let you cancel. A late answer cannot turn the microphone on.
 
-You can answer as soon as the other person lets go. If some of their
-last voice packets are missing, Hermod waits up to 60 milliseconds for
-them. Your reply ends that wait immediately.
+When you stop talking, the microphone stops sending new sound. Hermod
+sends the rest of your turn straight away. Your server can wait up to
+30 milliseconds for missing packets. Across servers the hosting server
+can wait up to another 250 milliseconds. After release your phone can
+play late packets for up to 60 milliseconds. Your reply ends that wait.
 
 Your device can finish a pending removal before it talks. It holds
 messages, receipts and voice notes until it has checked the new group.
