@@ -85,7 +85,9 @@ It cancels that request. Changes already made to a channel stand.
     between words); **Phone**, the phone's own, as used for calls; or
     **Off**, to start with.
   - **Echo cancellation** and **Automatic gain**: each by the phone,
-    by Hermod, or off. Both are on to start with.
+    by Hermod, or off. Both are on to start with. When Hermod handles
+    echo cancellation, it uses the current session's playback. A separate
+    sound preview can still be picked up by the microphone.
   - **If the phone is too slow for these effects**: turn them off until you
     stop talking and say so, keep them on and warn that your voice may lag,
     or keep them on silently.

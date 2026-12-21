@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Keep Hermod's echo cancellation paired with the current session's audio when other sounds are previewed.
+
 - Keep quiet passages in recordings and use speaker playback to count a message as heard. A delayed live voice no longer makes other speakers or later turns wait longer.
 
 - Slide up to lock a live turn or use the TalkBack action. Hermod confirms the lock aloud. Double-tap locking starts off and has an adjustable time for the talk button, keyboard and headset in hold mode.
