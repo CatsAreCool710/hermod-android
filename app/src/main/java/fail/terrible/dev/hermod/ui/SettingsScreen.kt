@@ -77,6 +77,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fail.terrible.dev.hermod.R
@@ -258,7 +259,7 @@ private fun TalkingPage() {
     )
     val label = stringResource(R.string.settings_talk_lock)
     val value = if (s.talkLockMs == 0) stringResource(R.string.settings_talk_lock_off)
-        else stringResource(R.string.settings_talk_lock_ms, s.talkLockMs)
+        else pluralStringResource(R.plurals.settings_talk_lock_ms, s.talkLockMs, s.talkLockMs)
     Text(stringResource(R.string.settings_talk_lock_value, label, value))
     KitSlider(
         value = s.talkLockMs.toFloat(),

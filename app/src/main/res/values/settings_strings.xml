@@ -161,7 +161,10 @@
     <string name="settings_vibrations_on_count">vibrations: %1$d of %2$d on</string>
     <string name="settings_talk_lock">Push-to-talk lock time</string>
     <string name="settings_talk_lock_off">Off</string>
-    <string name="settings_talk_lock_ms">%1$d milliseconds</string>
+    <plurals name="settings_talk_lock_ms">
+        <item quantity="one">%1$d millisecond</item>
+        <item quantity="other">%1$d milliseconds</item>
+    </plurals>
     <string name="settings_talk_lock_value">%1$s, %2$s</string>
     <string name="settings_talk_lock_hold">Choose Hold to talk for the talk button or headset.</string>
     <string name="settings_talk_lock_about">Time between two presses of the same button. Once you have permission to talk, releasing early keeps the microphone on until that time runs out. Press again within that time to keep talking. Sliding up works even when the timer is off.</string>

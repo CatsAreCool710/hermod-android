@@ -22,7 +22,7 @@ class PhoneSettingsTest {
     @Test
     fun talkLockStartsOffAndOnlyValidIntervalsSurviveReload() {
         assertEquals(0, PhoneSettings().talkLockMs)
-        for (ms in listOf(200, 450, 1000, -1, 1001, 0)) {
+        for (ms in listOf(1, 200, 450, 1000, -1, 1001, 0)) {
             Phone.update(ctx) { it.copy(talkLockMs = ms) }
             Phone.forget()
             Phone.load(ctx)
