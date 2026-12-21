@@ -19,9 +19,9 @@ trying again.
 its staff. It shows the channel's staff and its settings, then:
 
 - **Moderators**: **Kick** someone. From a public channel they can
-  rejoin at once. From an invite-only channel they come back only with
+  rejoin at once. From a private channel they come back only with
   an invite link made after the kick: the members' apps remember it.
-- **Admins**: also **Kick and change key**, in an invite-only channel:
+- **Admins**: also **Kick and change key**, in a private channel:
   it puts someone out and moves the channel to a new key, so every old
   invite link stops working too, and they come back only with a new one.
   Hermod asks first: "Kick Kim from Den and change its key? They cannot
@@ -50,15 +50,15 @@ Then, where your level allows:
 - **How far back people who join can read and hear**, for Admins: a
   drop-down of **Nothing from before they join**, **The last hour**,
   **The last day**, **The last week** and **All the history the channel
-  keeps**. A public channel gives the last day to start, an invite-only
+  keeps**. A public channel gives the last day to start, a private
   channel nothing. When someone joins, a member's device hands them the
   keys to that history, and their app says so, as in "Den: you can read
   and hear the last day of history." **Guests get it too**, off by
   default, gives guests the same; otherwise a guest gets nothing from
   before they joined.
-- For an invite-only channel, **Members may invite**, the default, or
+- For a private channel, **Members may invite**, the default, or
   **Only staff invite**.
-- **Public list**, for an invite-only channel's Owners: whether it's on
+- **Public list**, for a private channel's Owners: whether it's on
   your server's public list. **Put on the public list…** asks for a
   **Description**, which the server and everyone who sees the list learn
   with the channel's name; **Change the description…**; and **Take off
@@ -96,13 +96,13 @@ it:
   your role and records the read. You can dismiss it, mark it acted on,
   or pass it on with permission. A complaint about a person gives no
   control over their channel.
-- For an invite-only channel, open a report. Only a case the server can
+- For a private channel, open a report. Only a case the server can
   verify lets you suspend or permanently delete the reported channel.
   Suspending resolves the report. Reopen the case on this page or in
   the staff web pages to lift that suspension. Closing the details
   clears them from the screen.
 - **Public channels** shows hosted public channels, their Owners, member
-  and online counts, limits and suspensions. An invite-only channel
+  and online counts, limits and suspensions. A private channel
   stays off this list even if it appears in the public directory.
   You can hide it from the directory, stop new joins, suspend it or
   confirm permanent deletion. Lift each suspension separately. Any
@@ -133,8 +133,8 @@ it:
 
   **Make local** makes an account local to this server, which they cannot
   change back themselves, and asks first; **Let reach other servers**
-  undoes it. **Invite-only channels…** gives one account its own number
-  of invite-only channels, 0 for no limit, or empty for the server's
+  undoes it. **Private channels…** gives one account its own number
+  of private channels, 0 for no limit, or empty for the server's
   number. Owners also set
   each account's role: Moderator, Admin or None. Owners themselves are
   made on the server, not in the app, and an Owner's role cannot be changed
@@ -160,10 +160,10 @@ it:
   channels, including **Who can list private channels in the public
   directory** (**Server staff only**, the
   default, **Everyone**, **The server's Admins and Owners** or **Nobody**)
-  and **Who can create invite-only channels** (**Everyone**, the
-  default, or the same choices), **Invite-only channels per account**
+  and **Who can create private channels** (**Everyone**, the
+  default, or the same choices), **Private channels per account**
   (25 by default), the
-  most **Members of an invite-only channel** (100) and **Members of a
+  most **Members of a private channel** (100) and **Members of a
   public channel** (1,000), 0 each for no limit, and channels everyone
   joins. The server's staff aren't limited. Keeping less history deletes what is older from the server, for
   everyone, so Hermod asks first.

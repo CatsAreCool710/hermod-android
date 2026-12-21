@@ -9,6 +9,22 @@ import org.junit.Test
 
 class ServerInfoTest {
     @Test
+    fun sharedWordingForJoiningAndPush() {
+        val res = java.io.File("src/main/res/values")
+        val screens = res.resolve("features_strings.xml").readText()
+        val local = res.resolve("strings.xml").readText()
+        org.junit.Assert.assertTrue(local.contains(">Volume on this device</string>"))
+        org.junit.Assert.assertTrue(local.contains(">Pinned on this device</string>"))
+        org.junit.Assert.assertTrue(screens.contains(">Join channel</string>"))
+        org.junit.Assert.assertTrue(screens.contains(">Find public channels</string>"))
+        for (file in listOf("setup_strings.xml", "settings_strings.xml")) {
+            val content = res.resolve(file).readText()
+            org.junit.Assert.assertTrue(content.contains(">Wake with push</string>"))
+            org.junit.Assert.assertFalse(content.contains("Push wake-up", ignoreCase = true))
+        }
+    }
+
+    @Test
     fun onePhysicalPressHasOneReleaseEvenAcrossFocusLoss() {
         val key = HardwareTalk()
         assertEquals(4, talkKeys.size)

@@ -14,10 +14,10 @@
   not under **Sleeping apps** or **Deep sleeping apps**, and turn **Put
   unused apps to sleep** off. Samsung may change these after a system
   update, so check them again after one.
-- Push wake-up does not keep Hermod connected; the Connection notification
+- Wake with push does not keep Hermod connected; the Connection notification
   does. Push only wakes Hermod when its connection is gone, as after
   Android stopped it, so with the notification there and **Connected**,
-  push makes no difference. See **Push wake-up** in Getting started.
+  push makes no difference. See **Wake with push** in Getting started.
 - After the phone restarts, Android may keep incoming voice silent until
   you open Hermod once. A notification asks you to.
 - Check that you aren't deafened (**More options**), that the

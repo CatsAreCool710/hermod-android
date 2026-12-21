@@ -30,10 +30,10 @@
     <string name="setup_battery_later">Android may stop Hermod in the background, and you may miss voice with the screen off. To allow it later: Settings, Connection, Setup checklist.</string>
 
     <string name="setup_push_body">When Android closes Hermod\'s connection, the server can wake Hermod through UnifiedPush, so you still hear what was said. The push names no one. The phone\'s built-in push service is never used.</string>
-    <string name="setup_push_none">Push wake-up needs a push app: a UnifiedPush distributor, which keeps one connection for the apps that use it and wakes them. None is installed on this phone.</string>
-    <string name="setup_push_turn_on">Turn on push wake-up</string>
+    <string name="setup_push_none">Wake with push needs a push app: a UnifiedPush distributor, which keeps one connection for the apps that use it and wakes them. None is installed on this phone.</string>
+    <string name="setup_push_turn_on">Wake with push</string>
     <string name="setup_push_on">On</string>
     <string name="setup_push_on_through">On, through %1$s</string>
     <string name="setup_push_off">Off</string>
-    <string name="setup_push_later">Push wake-up is off. To turn it on later: Settings, Connection, Setup checklist.</string>
+    <string name="setup_push_later">Wake with push is off. To turn it on later: Settings, Connection, Setup checklist.</string>
 </resources>

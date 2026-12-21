@@ -9,7 +9,7 @@ your account's settings, which every device of yours shares; the other
 pages hold this phone's own. A conversation's own settings are in its
 **Conversation settings**. Where this phone can have its own value in place
 of your account's, the two are shown together: **your account** first,
-then **on this phone**, which starts as **Same as your account**. A button
+then **on this device**, which starts as **Same as your account**. A button
 for a setting kept elsewhere opens it in its home, and says what it is now.
 
 ## Account
@@ -202,10 +202,10 @@ everyone on their server.
 - **Setup checklist**: the steps of the setup after your first login, all
   at once: **Notifications**, **Microphone**, **Bluetooth access**,
   **Running in the background** with **Battery tips for this phone**, and
-  **Push wake-up**. Each says **Allowed** or **Not allowed** (for push,
+  **Wake with push**. Each says **Allowed** or **Not allowed** (for push,
   **On** or **Off**), with its button while it is missing. See
   [the setup](getting-started.md#the-setup).
-- **Push wake-up**: see
+- **Wake with push**: see
   [keeping Hermod running](getting-started.md#keeping-hermod-running).
 - **Away**: **Away when idle**, which shows you as Away to contacts when the
   screen is off and you haven't talked for a while, and **Minutes before

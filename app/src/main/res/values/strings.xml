@@ -93,12 +93,12 @@
     <!-- The two lists -->
     <string name="lists_contacts">Contacts</string>
     <string name="row_pinned">pinned</string>
-    <string name="row_pinned_here">pinned on this phone</string>
-    <string name="row_not_pinned_here">not pinned on this phone</string>
+    <string name="row_pinned_here">pinned on this device</string>
+    <string name="row_not_pinned_here">not pinned on this device</string>
     <string name="pin_everywhere">Pin on every device</string>
     <string name="unpin_everywhere">Unpin on every device</string>
-    <string name="pin_here">Pin on this phone</string>
-    <string name="unpin_here">Unpin on this phone</string>
+    <string name="pin_here">Pin on this device</string>
+    <string name="unpin_here">Unpin on this device</string>
     <string name="pin_as_account">Same pin as your account</string>
     <string name="sort_added">In the order added</string>
     <string name="sort_name">By name</string>
@@ -206,12 +206,12 @@
     <string name="volume_as_it_comes">%1$d%%, unchanged</string>
     <string name="volume_percent">%1$d%%</string>
     <string name="volume_account">Volume, your account</string>
-    <string name="volume_here">Volume on this phone</string>
+    <string name="volume_here">Volume on this device</string>
     <string name="volume_same_as_account">Same as your account (%1$d%%)</string>
-    <string name="volume_own_here">Its own volume on this phone</string>
+    <string name="volume_own_here">Its own volume on this device</string>
     <string name="volume_own_slider">This phone\'s own volume</string>
-    <string name="volume_pair_same">Your account: %1$d%%. On this phone: same as your account.</string>
-    <string name="volume_pair_own">Your account: %1$d%%. On this phone: %2$d%%, its own.</string>
+    <string name="volume_pair_same">Your account: %1$d%%. On this device: same as your account.</string>
+    <string name="volume_pair_own">Your account: %1$d%%. On this device: %2$d%%, its own.</string>
     <string name="ok">OK</string>
     <string name="conversation_settings">Conversation settings</string>
     <string name="conversation_settings_menu">Conversation settings…</string>
@@ -220,11 +220,11 @@
     <string name="cs_on_the_list">On the list</string>
     <string name="cs_pinned_account">Pinned, your account</string>
     <string name="cs_pinned_account_about">For your account, on every device. Pinned conversations come first.</string>
-    <string name="cs_pinned_here">Pinned on this phone</string>
+    <string name="cs_pinned_here">Pinned on this device</string>
     <string name="cs_pin_same_pinned">Same as your account (pinned)</string>
     <string name="cs_pin_same_unpinned">Same as your account (not pinned)</string>
-    <string name="cs_pin_here">Pinned, on this phone only</string>
-    <string name="cs_unpin_here">Not pinned, on this phone only</string>
+    <string name="cs_pin_here">Pinned, on this device only</string>
+    <string name="cs_unpin_here">Not pinned, on this device only</string>
     <string name="cs_notifications">Notifications</string>
     <string name="cs_mute_about">No notifications, and no messages read aloud, from this conversation. Voice still plays.</string>
     <string name="cs_read_aloud">Read messages aloud</string>
@@ -258,7 +258,7 @@
     </plurals>
     <string name="chip_all">All</string>
     <string name="chip_online">Online</string>
-    <string name="sort_here_only">Use this order on this phone only</string>
+    <string name="sort_here_only">Use this order on this device only</string>
     <string name="sort_here_only_about">Off: Sort by changes your account\'s order, on every device. On: this phone keeps an order of its own, starting from your account\'s, and Sort by changes only it.</string>
     <string name="list_heading_online">%1$s, online only</string>
     <string name="showing_all">Showing all conversations in %1$s.</string>

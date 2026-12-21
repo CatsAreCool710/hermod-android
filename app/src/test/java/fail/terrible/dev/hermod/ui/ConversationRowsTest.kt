@@ -119,8 +119,8 @@ class ConversationRowsTest {
     @Test
     fun pinsAreSaidAsTheDesktopSaysThem() {
         assertEquals("channel, pinned, nobody else can hear, nobody online", ConversationRows.channel(res, Channel(name = "Lobby", pinned = true), 0))
-        assertEquals("pinned on this phone", ConversationRows.pin(res, false, true))
-        assertEquals("not pinned on this phone", ConversationRows.pin(res, true, false))
+        assertEquals("pinned on this device", ConversationRows.pin(res, false, true))
+        assertEquals("not pinned on this device", ConversationRows.pin(res, true, false))
         assertEquals(null, ConversationRows.pin(res, false, false))
         assertEquals(null, ConversationRows.pin(res, false, null))
     }

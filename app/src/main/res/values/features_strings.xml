@@ -107,7 +107,7 @@
     <string name="settings_play_missed_door_on">Play missed voice messages, for your account: on</string>
     <string name="settings_play_missed_door_off">Play missed voice messages, for your account: off</string>
     <string name="settings_door_listening">Change it in Account, Listening</string>
-    <string name="settings_voice_ahead_door">Download missed voice messages, on this phone: %1$s</string>
+    <string name="settings_voice_ahead_door">Download missed voice messages, on this device: %1$s</string>
     <string name="settings_door_output">Change it in Settings, Output</string>
     <string name="listener_only">You are a listener in %1$s: you hear and read, and cannot talk, write or react.</string>
     <string name="channel_admin_full_member">Make a full member</string>
@@ -120,7 +120,7 @@
     <string name="channel_admin_newcomers_day">The last day</string>
     <string name="channel_admin_newcomers_week">The last week</string>
     <string name="channel_admin_newcomers_all">All the history the channel keeps</string>
-    <string name="channel_admin_newcomers_about">A member\'s device hands people who join the keys to this much history, never more than the channel and the server keep. A public channel gives the last day to start, an invite-only channel nothing.</string>
+    <string name="channel_admin_newcomers_about">A member\'s device hands people who join the keys to this much history, never more than the channel and the server keep. A public channel gives the last day to start, a private channel nothing.</string>
     <string name="channel_admin_guest_history">Guests get it too</string>
     <string name="channel_admin_guest_history_about">On: guests get the same history as other people who join. Off: a guest gets nothing from before they joined. Off to start.</string>
     <string name="channel_admin_member_invites_about">Who may invite people: members, or only the channel\'s staff. Members may to start.</string>
@@ -244,7 +244,7 @@
     <string name="invitation_from_verified">from %1$s, verified</string>
     <string name="invitation_join">Join</string>
     <string name="invitation_join_named">Join %1$s</string>
-    <string name="invitation_private">%1$s, invite-only, %2$s</string>
+    <string name="invitation_private">%1$s, private, %2$s</string>
     <string name="invitation_public">%1$s, %2$s</string>
     <string name="invitations_auto_join">Auto-join channels from contacts</string>
     <string name="invitations_auto_join_about">Invites from contacts join the channel without asking.</string>
@@ -273,7 +273,7 @@
     <string name="join_link_title">Join with a link</string>
     <string name="link_code_qr">QR code of this code</string>
     <string name="link_copy">Copy link</string>
-    <string name="link_private_about">This channel is invite-only: anyone with this link or QR code can join it, so give it only to the people you mean.</string>
+    <string name="link_private_about">This channel is private: anyone with this link or QR code can join it, so give it only to the people you mean.</string>
     <string name="link_public_about">Anyone with this link or QR code can join.</string>
     <string name="link_share">Share</string>
     <string name="link_title">Invite link to %1$s</string>
@@ -303,7 +303,7 @@
     <string name="nickname_about">Said and shown before the channel\'s real name. Only your own devices know it. Leave it empty for none.</string>
     <string name="nickname_save">Save</string>
     <string name="new_channel_private">Private</string>
-    <string name="new_channel_private_about">Invite-only: people join with an invite or link. Up to 100 members on a server as it starts.</string>
+    <string name="new_channel_private_about">Private: people join with an invite or link. Up to 100 members on a server as it starts.</string>
     <string name="new_channel_public">Public</string>
     <string name="new_channel_public_about">Anyone can find and join it, on this server and others. Up to 1,000 members on a server as it starts.</string>
     <string name="new_channel_local">Local</string>
@@ -632,7 +632,7 @@
     <string name="admin_report_dismiss_named">Dismiss the report about %1$s</string>
     <string name="admin_channels">Public channels</string>
     <string name="admin_no_channels">No public channels.</string>
-    <string name="admin_channel_invite_only">Invite-only channel</string>
+    <string name="admin_channel_invite_only">Private channel</string>
     <plurals name="admin_channel_members">
         <item quantity="one">%1$d member</item>
         <item quantity="other">%1$d members</item>
@@ -649,7 +649,7 @@
     <string name="admin_unblock_named">Unblock %1$s</string>
     <string name="server_settings_channels">Channels</string>
     <string name="server_settings_public_makers">Who can list private channels in the public directory</string>
-    <string name="server_settings_private_makers">Who can create invite-only channels</string>
+    <string name="server_settings_private_makers">Who can create private channels</string>
     <string name="makers_everyone">Everyone</string>
     <string name="makers_staff">Server staff only</string>
     <string name="makers_nobody">Nobody</string>
@@ -718,9 +718,9 @@
     <string name="privacy_local_about">People on other servers cannot find you, add you, invite you or reach you, and you cannot add contacts on other servers or use channels other servers reach. You keep channels you own and leave the others in the review. Off to start, unless your server starts new accounts local.</string>
     <string name="privacy_local_locked">Your server\'s staff set this. Only they can change it.</string>
     <string name="makers_admins">The server\'s Admins and Owners</string>
-    <string name="server_settings_private_per_account">Invite-only channels per account</string>
-    <string name="server_settings_private_per_account_about">Most invite-only channels one account may have made and still have; 0 for no limit. 25 to start. The server\'s staff aren\'t limited.</string>
-    <string name="server_settings_private_members">Members of an invite-only channel</string>
+    <string name="server_settings_private_per_account">Private channels per account</string>
+    <string name="server_settings_private_per_account_about">Most private channels one account may have made and still have; 0 for no limit. 25 to start. The server\'s staff aren\'t limited.</string>
+    <string name="server_settings_private_members">Members of a private channel</string>
     <string name="server_settings_private_members_about">0 for no limit. 100 to start.</string>
     <string name="server_settings_public_members">Members of a public channel</string>
     <string name="server_settings_public_members_about">0 for no limit. 1,000 to start.</string>
@@ -733,9 +733,9 @@
     <string name="admin_account_local_ask">Make %1$s local to this server? Channels other servers can reach and contacts on those servers become unreachable. Only an Admin can change this back.</string>
     <string name="admin_account_federate">Let reach other servers</string>
     <string name="admin_account_federate_named">Let %1$s reach other servers again</string>
-    <string name="admin_account_pool">Invite-only channels…</string>
-    <string name="admin_account_pool_named">Invite-only channels for %1$s</string>
-    <string name="admin_account_pool_field">Most invite-only channels</string>
+    <string name="admin_account_pool">Private channels…</string>
+    <string name="admin_account_pool_named">Private channels for %1$s</string>
+    <string name="admin_account_pool_field">Most private channels</string>
     <string name="admin_account_pool_about">0 for no limit. Leave it empty to use the server\'s number.</string>
     <string name="admin_channel_limit">its own member limit: %1$d</string>
     <string name="admin_channel_no_limit">no member limit</string>
@@ -752,7 +752,7 @@
     <string name="settings_privacy_summary">Local account, read receipts and blocked people and servers</string>
     <string name="privacy_receipts">Read receipts</string>
     <string name="privacy_receipts_about">With contacts only, on every device you use. When on, your contacts see when you read their messages or hear their voice messages, and you see theirs: your messages end with read, or heard. Both of you must turn it on. Your server sees when you read, in which conversation.</string>
-    <string name="privacy_voice_ahead">Download missed voice messages on this phone</string>
+    <string name="privacy_voice_ahead">Download missed voice messages on this device</string>
     <string name="privacy_voice_ahead_wifi">On Wi-Fi</string>
     <string name="privacy_voice_ahead_wifi_about">As Hermod catches up on Wi-Fi, so they play at once and your server does not learn which you play. On mobile data, each is downloaded when you play it.</string>
     <string name="privacy_voice_ahead_always">Always</string>
@@ -813,7 +813,7 @@
     <string name="staff_account_suspend_about">They are logged out everywhere. Their private channels are suspended too. Closing the account during suspension deletes those channels even if a successor accepted.</string>
     <string name="staff_account_unsuspend">End the suspension</string>
     <string name="staff_account_restrict">Keep out of public channels</string>
-    <string name="staff_account_restrict_about">They are removed from the public channels they have open, and can open and create none until let back in. Contacts and invite-only channels are not touched.</string>
+    <string name="staff_account_restrict_about">They are removed from the public channels they have open, and can open and create none until let back in. Contacts and private channels are not touched.</string>
     <string name="staff_account_unrestrict">Let back into public channels</string>
     <string name="staff_account_how_long">How long is %1$s suspended</string>
     <string name="staff_account_three_days">3 days</string>

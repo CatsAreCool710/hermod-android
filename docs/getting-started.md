@@ -157,8 +157,8 @@ shown. The steps are:
    not stop it to save battery. Some phone makers add battery limits of
    their own; **Battery tips for this phone** opens dontkillmyapp.com's
    page for your phone's maker in your browser.
-5. **Push wake-up**: see below. With one push app installed, **Turn on
-   push wake-up**; with several, choose one under **Push app** first.
+5. **Wake with push**: see below. With one push app installed, **Turn on
+   Wake with push**; with several, choose one under **Push app** first.
    With none, the step says what a push app is, with **How to choose a
    push app**.
 
@@ -190,9 +190,9 @@ Hermod says "Without Nearby devices, Bluetooth headsets and push-to-talk
 buttons do not work, and voice may be muted after the phone restarts. To
 allow it later: Settings, Connection, Setup checklist."
 
-### Push wake-up
+### Wake with push
 
-**Push wake-up** lets the server wake Hermod when Android has closed its
+**Wake with push** lets the server wake Hermod when Android has closed its
 connection anyway. It needs a push app installed: a UnifiedPush
 distributor, which keeps one connection for the apps that use it. The
 phone's built-in push service is never used. The push names no one, and

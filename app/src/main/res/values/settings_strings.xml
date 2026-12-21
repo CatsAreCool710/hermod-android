@@ -82,7 +82,7 @@
     <string name="settings_away_when_idle_about">When the screen is off and you have not talked for a while, contacts see you as Away. Busy and Invisible are not changed.</string>
     <string name="settings_away_minutes">Minutes before away</string>
 
-    <string name="push_heading">Push wake-up</string>
+    <string name="push_heading">Wake with push</string>
     <string name="push_none">No push app is installed. With one, the server can wake Hermod when Android has closed the connection. The phone\'s built-in push service is never used.</string>
     <string name="push_choose_one">How to choose a push app</string>
     <string name="push_switch">Wake with push</string>

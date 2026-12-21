@@ -45,7 +45,7 @@ On **Contacts** and the channel tabs, in order:
    - **Show**: **All**, **Unread only**, conversations with anything
      unread or missed, or **Online only**, conversations with someone
      online.
-   - **Use this order on this phone only**: off, **Sort by** changes your
+   - **Use this order on this device only**: off, **Sort by** changes your
      account's order, on every device; on, this phone keeps an order of
      its own, starting from your account's. Turning it off follows your
      account again. Hermod says which changed, such as "Sorted by name,
@@ -68,7 +68,7 @@ blocking the sender of a contact request or channel invitation.
 
 ### Kinds of channel
 
-- **Private**: invite-only. People join with an invitation or an invite
+- **Private**. People join with an invitation or an invite
   link. Up to 100 members on a server as it starts. A private channel
   takes people from your server only, unless its maker chose **Other
   servers too**.
@@ -101,13 +101,13 @@ Choose a row to open the conversation. Its actions, also on a long
 press, are **Mark as read and heard** and **Mark as unread** (see [read
 and heard on all your devices](#read-and-heard-on-all-your-devices)),
 **Pin on every device** or **Unpin on every device**, and **Pin on this
-phone**, **Unpin on this phone** or **Same pin as your account**. Pinned
+device**, **Unpin on this device** or **Same pin as your account**. Pinned
 conversations come first.
 
 ### Requests
 
 **Channel invitations** lists each invitation with the channel, whether
-it's invite-only, who it's from (a contact, a verified contact, or
+it's private, who it's from (a contact, a verified contact, or
 someone you don't know), and what the channel is and who made it, as the
 sender says, such as "A private channel made by kim@example.org. It is
 not one of example.org's own channels." Choose **Join** or **Decline**.
@@ -367,8 +367,8 @@ and Hermod says what changed.
 - **On the list**:
   - **Pinned, your account**: on every device of yours. Pinned
     conversations come first.
-  - **Pinned on this phone**: **Same as your account**, **Pinned, on this
-    phone only**, or **Not pinned, on this phone only**.
+  - **Pinned on this device**: **Same as your account**, **Pinned, on this
+    device only**, or **Not pinned, on this device only**.
   - For a channel, **Nickname…**: see [nicknames](#nicknames).
 - **Notifications**:
   - **Mute notifications**: no notifications or read-aloud messages from
@@ -380,8 +380,8 @@ and Hermod says what changed.
   - **Mute voice**: hear nothing from this conversation; messages and
     notifications still come.
   - **Volume**: says both volumes, and opens them as a pair: **Volume,
-    your account**, on all your devices, then **Volume on this phone**:
-    **Same as your account** or **Its own volume on this phone**, with
+    your account**, on all your devices, then **Volume on this device**:
+    **Same as your account** or **Its own volume on this device**, with
     its own slider. Hermod says which changed, such as "Kim: volume 80% on
     this phone, whatever your account says (100%)."
 - **History**:
@@ -397,8 +397,8 @@ and Hermod says what changed.
     keep their copies. Hermod asks first.
 
 The row's actions on the tabs pin and unpin it too: **Pin on every
-device** or **Unpin on every device**, and **Pin on this phone**, **Unpin
-on this phone** or **Same pin as your account**.
+device** or **Unpin on every device**, and **Pin on this device**, **Unpin
+on this device** or **Same pin as your account**.
 
 ### Invite links
 
@@ -454,7 +454,7 @@ or in person. If they match, nobody is listening in between: choose
 Hermod remembers everyone's keys. When someone's keys change, it says so
 in each channel you share, as in "Sam's keys changed in Den, perhaps
 because they set up the app again.", and warns you before you next talk
-in an invite-only channel where that happened. If they were verified,
+in a private channel where that happened. If they were verified,
 their audio is held until you **Accept their new keys**, once you've
 checked the words again.
 
