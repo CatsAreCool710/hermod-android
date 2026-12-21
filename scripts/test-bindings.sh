@@ -9,6 +9,10 @@ export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$PATH"
 tools=$(find "$sdk/build-tools" -name d8 | sort -V | tail -1)
 jar=$(find "$sdk/platforms" -name android.jar | sort -V | tail -1)
 work=$(mktemp -d)
+# The runner sets XDG_CONFIG_HOME, which avdmanager follows and the emulator
+# does not: without this the emulator cannot find the device.
+export ANDROID_AVD_HOME="$work/avd"
+mkdir "$ANDROID_AVD_HOME"
 javac -source 8 -target 8 -bootclasspath "$jar" -d "$work" scripts/BindingProbe.java
 "$tools" --lib "$jar" --min-api 31 --output "$work/probe.jar" "$work/BindingProbe.class"
 unzip -j "$apk" 'lib/x86_64/*.so' -d "$work"
@@ -24,7 +28,15 @@ export ANDROID_SERIAL=emulator-5580
 "$sdk/emulator/emulator" -avd binding_probe -port 5580 -no-window -no-audio -no-boot-anim \
     -no-snapshot -no-metrics -gpu swiftshader_indirect >"$work/emulator.log" 2>&1 &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true' EXIT
+finish() {
+    status=$?
+    kill "$pid" 2>/dev/null || true
+    if ((status != 0)); then
+        echo '--- emulator log'
+        cat "$work/emulator.log"
+    fi
+}
+trap finish EXIT
 timeout 180 adb wait-for-device
 timeout 180 bash -c 'until adb shell getprop sys.boot_completed | grep -qx 1; do :; done'
 dir=/data/local/tmp/binding_probe
