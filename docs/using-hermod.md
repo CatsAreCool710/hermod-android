@@ -241,12 +241,16 @@ it on until your next press. If Hermod is checking who joined or a
 removal is waiting, the button says you are waiting. Release it to
 cancel immediately, even on a headset. With one-press talking, press
 again to cancel. The accessibility actions and the notification also
-let you cancel. A late answer cannot turn the microphone on.
-A repeated start while waiting does not create a second request or
-start the microphone. A refusal clears the waiting indication.
+let you cancel. A late answer cannot start a canceled turn.
 
-When you stop talking, the microphone stops sending new sound. Hermod
-sends the rest of your turn straight away. Your server can wait up to
+The phone can show its microphone indicator as soon as you press.
+Wait for the talk-permit tone before speaking. Hermod leaves out
+sound captured while you wait. A repeated start while waiting does
+not create a second request. A refusal clears the waiting indication.
+
+When you release, Hermod finishes sending sound recorded before
+release, including samples still in the microphone's buffer. Your
+server can wait up to
 30 milliseconds for missing packets. Across servers the hosting server
 can wait up to another 250 milliseconds. After release your phone can
 play late packets for up to 60 milliseconds. Your reply ends that wait.

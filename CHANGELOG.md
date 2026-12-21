@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Open the microphone at the press. Send only sound from the grant to release and finish delayed microphone buffers before ending a turn.
+
 - Review report recipients, attachments and retention before Send. The channel welcome message can be left out.
 
 - Update the shared engine to use signed channel invitations, device time, confirmed edits and talk grants. A late release for another conversation preserves the current waiting indication. Record the protocol freeze rule for contributors.
