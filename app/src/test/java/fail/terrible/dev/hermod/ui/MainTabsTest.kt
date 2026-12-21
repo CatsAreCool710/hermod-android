@@ -14,6 +14,22 @@ import org.junit.Test
 
 class MainTabsTest {
     @Test
+    fun peopleListsExcludeSelfEchoAndDuplicates() {
+        val names = listOf("Sam@example.net", "Ana@example.org", "ana@example.org", "Kim@example.org", "echo")
+        assertEquals(listOf("Ana@example.org", "Sam@example.net"), peopleToOffer(names, "kim@example.org"))
+    }
+
+    @Test
+    fun staffCanReturnToTheSameReportAndChooseSomeoneFromTheChannel() {
+        val ui = java.io.File("src/main/java/fail/terrible/dev/hermod/ui")
+        val reports = ui.resolve("AdminScreen.kt").readText()
+        assertFalse(reports.contains("zip(admin.reportNumbers).sortedByDescending"))
+        assertTrue(reports.contains("rememberReturnFocus(number == last)"))
+        assertTrue(ui.resolve("ConversationActions.kt").readText().contains("MemberPicker(state, audience)"))
+        assertTrue(ui.resolve("ListActions.kt").readText().contains("BlockDialog("))
+    }
+
+    @Test
     fun accountPagesShareOneParentAndCrossLinksReturnToTheOpenPage() {
         assertEquals(9, accountPages.distinct().size)
         assertEquals(SettingsPage.ACCOUNT_SECURITY, accountPages[1])

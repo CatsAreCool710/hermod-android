@@ -61,7 +61,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -133,7 +133,17 @@ fun AdminScreen(state: ConnectionState, start: AdminPage? = null, onBack: () -> 
     var page by rememberSaveable { mutableStateOf(start) }
     var cameFrom by remember { mutableStateOf<AdminPage?>(null) }
     // Back from the page More options opened returns there; from another, to the list of pages.
-    val back = { val from = page; if (from != null && from != start) { cameFrom = from; page = null } else onBack() }
+    val back = {
+        val from = page
+        when {
+            from == AdminPage.REPORTS && state.openedReport != null -> Connection.clearReport()
+            from != null && from != start -> {
+                cameFrom = from
+                page = null
+            }
+            else -> onBack()
+        }
+    }
     LaunchedEffect(state.role, state.address) {
         if (page?.open(state.role) == false) page = null
         if (state.role != null) Connection.adminState()
@@ -234,7 +244,9 @@ private fun AccountsPage(admin: AdminState, mine: Role?) {
         }
     }
     var changing by remember { mutableStateOf<Pair<AccountInfo, Role?>?>(null) }
-    ItemsWithButtons(admin.accounts, stringResource(R.string.admin_no_accounts), { a ->
+    var filter by remember { mutableStateOf("") }
+    KitField(value = filter, onValueChange = { filter = it }, label = stringResource(R.string.filter_accounts), modifier = Modifier.fillMaxWidth())
+    ItemsWithButtons(admin.accounts.filter { it.name.contains(filter.trim(), ignoreCase = true) }, stringResource(R.string.admin_no_accounts), { a ->
         listOfNotNull(
             a.name,
             a.role?.let { roleWord(it) },
@@ -338,30 +350,37 @@ private fun ReportsPage(admin: AdminState, opened: EngineEvent.CaseDetail?) {
     var actingOn by remember { mutableStateOf<Pair<String, String>?>(null) }
     var receipt by remember { mutableStateOf<Int?>(null) }
     DisposableEffect(Unit) { onDispose { Connection.clearReport() } }
-    val numbered = admin.reports.zip(admin.reportNumbers).sortedByDescending { it.first.at }
+    var lastCase by remember { mutableStateOf<String?>(null) }
+    val numbered = admin.reports.zip(admin.reportNumbers)
     val privateLabel = stringResource(R.string.admin_channel_invite_only)
-    ItemsWithButtons(numbered, stringResource(R.string.admin_no_reports), { (r, number) ->
-        val date = ChannelWords.time(r.at, System.currentTimeMillis() / 1000)
-        val consent = stringResource(if (r.forward) R.string.case_can_forward else R.string.case_local)
-        stringResource(R.string.admin_report_numbered, number, r.about.name ?: privateLabel, date, reportCategory(r.category), consent)
-    }) { (r, number) ->
-        key(r.id) {
-            KitButton(
-                icon = Icons.Filled.Flag, label = stringResource(R.string.case_read, number),
-                onClick = { Connection.readReport(number) },
-            )
+    if (opened == null) {
+        // The queue can change while details are open. Follow the case, even if its number changes.
+        val last = numbered.firstOrNull { it.first.id == lastCase }?.second
+        ItemsWithButtons(numbered, stringResource(R.string.admin_no_reports), { (r, number) ->
+            val date = ChannelWords.time(r.at, System.currentTimeMillis() / 1000)
+            val consent = stringResource(if (r.forward) R.string.case_can_forward else R.string.case_local)
+            stringResource(R.string.admin_report_numbered, number, r.about.name ?: privateLabel, date, reportCategory(r.category), consent)
+        }) { (r, number) ->
+            key(r.id) {
+                KitButton(
+                    icon = Icons.Filled.Flag, label = stringResource(R.string.case_read, number),
+                    modifier = rememberReturnFocus(number == last),
+                    onClick = { Connection.readReport(number) },
+                )
+            }
+        }
+        if (admin.moreReports > 0) Text(pluralStringResource(R.plurals.admin_more_reports, admin.moreReports, admin.moreReports))
+        receipt?.let { number ->
+            KitButton(icon = Icons.Filled.Flag, label = stringResource(R.string.case_reopen, number), onClick = { Connection.readReport(number) })
         }
     }
-    if (admin.moreReports > 0) Text(pluralStringResource(R.plurals.admin_more_reports, admin.moreReports, admin.moreReports))
-    receipt?.let { number ->
-        KitButton(icon = Icons.Filled.Flag, label = stringResource(R.string.case_reopen, number), onClick = { Connection.readReport(number) })
-    }
     opened?.let { (number, detail) ->
+        LaunchedEffect(detail.summary.id) { lastCase = detail.summary.id }
         val r = detail.summary
         val name = r.about.name ?: privateLabel
         val subject = stringResource(R.string.case_channel, number)
         key(r.id, detail.revision) {
-            Text(stringResource(R.string.case_details, number, name))
+            Heading(stringResource(R.string.case_details, number, name), modifier = rememberReturnFocus(true).focusable())
             if (detail.from.isNotBlank()) Text(stringResource(R.string.case_from, detail.from))
             detail.forwardedBy?.let { Text(stringResource(R.string.admin_report_from_server, it)) }
             detail.passedTo?.let { Text(stringResource(R.string.admin_report_passed_to, it)) }

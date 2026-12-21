@@ -7,6 +7,9 @@ on each other. Hermod shows each person only what their level allows.
 
 ## Managing a channel
 
+For staff actions, select a member or enter an address. You can also
+pick a member when reporting someone or choose a contact to invite.
+
 Wait for a change to be confirmed. If your connection drops before the
 channel answers, Hermod checks the signed result after reconnecting.
 If Hermod cannot confirm the change, review the staff and rules before
@@ -87,7 +90,8 @@ options** on their own, opening straight to that page; **Back** from them
 returns to the tabs. Each page is there only for the levels that can use
 it:
 
-- **Reports** shows the number, subject, date, category and forwarding
+- **Reports** keeps server order. Back from a case returns to its row.
+  Each row shows the number, subject, date, category and forwarding
   consent. **Read report** asks the server for the evidence. It checks
   your role and records the read. You can dismiss it, mark it acted on,
   or pass it on with permission. A complaint about a person gives no
@@ -110,7 +114,7 @@ it:
   Being on the server staff gives no right to read or hear a channel.
 - **Sign-ups** (Admins): the people waiting for approval, each with their
   note. **Approve** or **Reject**.
-- **Accounts** (Admins): every account, with whether it's suspended, kept
+- **Accounts** (Admins) lets you filter by name. It shows every account, with whether it's suspended, kept
   out of public channels, or local to this server. **Disable** logs
   someone out everywhere until an Admin enables the account again.
   **Review permanent closure** shows the consequences before asking

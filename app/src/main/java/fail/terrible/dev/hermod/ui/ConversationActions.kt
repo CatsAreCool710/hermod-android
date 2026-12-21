@@ -157,14 +157,7 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
         ConversationAction.VERIFY -> VerifyDialog(state, target.name, name, state.contact(target)?.verified ?: false, onDismiss = onDismiss)
         ConversationAction.LINK -> InviteLinkDialog(state, target.name, name, (state.find(target) as? Channel)?.private ?: false, onDismiss)
         ConversationAction.LINKS -> ChannelLinksDialog(state, target.name, name, (state.find(target) as? Channel)?.level, onDismiss)
-        ConversationAction.INVITE -> OneFieldDialog(
-            title = stringResource(R.string.invite_title, name),
-            label = stringResource(R.string.add_contact_address),
-            hint = stringResource(R.string.invite_about),
-            confirm = stringResource(R.string.invite_button),
-            kind = FieldKind.EMAIL,
-            onDismiss = onDismiss,
-        ) { Connection.inviteToChannel(target.name, it) }
+        ConversationAction.INVITE -> InvitePersonDialog(state, target, name, onDismiss)
         ConversationAction.BLOCK -> BlockDialog(state.contact(target)?.address ?: target.name, name, onDismiss)
         ConversationAction.STAFF_REPORTS -> ChannelReportsDialog(state, target.name, name, onDismiss)
         ConversationAction.NICKNAME -> {
@@ -180,7 +173,27 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
             ) { Connection.setNickname(target.name, it) }
         }
         ConversationAction.CHANNEL_ADMIN -> ChannelAdminDialog(state, target.name, onDismiss)
-        ConversationAction.REPORT -> ReportDialog(state, person = target.kind == Target.Kind.CONTACT, who = target.name, name = name, conversation = target, item = null, onDismiss = onDismiss)
+        ConversationAction.REPORT -> {
+            var selected by remember(target) { mutableStateOf<String?>(null) }
+            if (selected == null && target.kind == Target.Kind.CHANNEL) {
+                LaunchedEffect(target) { Connection.whoCanHear(target) }
+                var who by remember { mutableStateOf("") }
+                KitDialog(
+                    title = stringResource(R.string.report_subject), onDismiss = onDismiss,
+                    confirm = DialogAction(stringResource(R.string.report_member),
+                        blockedBy = stringResource(R.string.field_needed).takeIf { who.isBlank() }) { selected = who.trim() },
+                ) {
+                    KitButton(label = stringResource(R.string.report_whole_channel), onClick = { selected = "" })
+                    MemberPicker(state, target) { who = it }
+                    KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.channel_admin_who), modifier = Modifier.fillMaxWidth())
+                }
+            } else {
+                val member = selected?.takeIf { it.isNotBlank() }
+                androidx.compose.runtime.key(member) {
+                    ReportDialog(state, person = target.kind == Target.Kind.CONTACT || member != null, who = member ?: target.name, name = member ?: name, conversation = target, item = null, onDismiss = onDismiss)
+                }
+            }
+        }
         ConversationAction.REMOVE -> if (target.kind == Target.Kind.CHANNEL) {
             LeaveChannelDialog(target, name, onDismiss)
         } else ConfirmDialog(
@@ -356,7 +369,11 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
     var listing by remember { mutableStateOf(false) }
     var server by rememberSaveable { mutableStateOf("") }
     val staff = state.channelStaff[channel]
-    LaunchedEffect(channel) { Connection.channelStaff(channel) }
+    val audience = Target(Target.Kind.CHANNEL, channel)
+    LaunchedEffect(channel) {
+        Connection.channelStaff(channel)
+        Connection.whoCanHear(audience)
+    }
     var who by rememberSaveable { mutableStateOf("") }
     var limit by rememberSaveable { mutableIntStateOf(0) }
     var welcome by rememberSaveable { mutableStateOf("") }
@@ -378,7 +395,8 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
             val notAbove = theirs == null || reaches(level, theirs)
             if (may(buildJsonObject { put("Kick", sample) })) {
                 Heading(stringResource(R.string.channel_admin_people))
-                KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.channel_admin_who), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
+                MemberPicker(state, audience) { who = it }
+            KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.channel_admin_who), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val enabled = typed.isNotEmpty() && notAbove
                     AskFirstButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.channel_admin_kick), enabled = enabled,
@@ -568,7 +586,7 @@ internal fun mayChangeLevel(mine: Role?, theirs: Role?): Boolean = when (mine) {
  * or kept. They aren't told.
  */
 @Composable
-private fun BlockDialog(address: String, name: String, onDismiss: () -> Unit) {
+internal fun BlockDialog(address: String, name: String, onDismiss: () -> Unit) {
     val domain = address.substringAfter('@', "")
     var server by remember { mutableStateOf(false) }
     KitDialog(
@@ -616,5 +634,43 @@ private fun ChannelReportsDialog(state: ConnectionState, channel: String, name: 
     }
     reading?.let { r ->
         InfoDialog(title = r.line, onDismiss = { reading = null }) { Text(r.text) }
+    }
+}
+
+internal fun peopleToOffer(names: List<String>, me: String): List<String> =
+    names.filter { it.isNotBlank() && !it.equals(me, true) && !it.substringBefore('@').equals("echo", true) }
+        .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
+
+@Composable
+private fun PersonPicker(names: List<String>, me: String, pick: (String) -> Unit) {
+    val choices = peopleToOffer(names, me)
+    if (choices.isEmpty()) return
+    fail.terrible.dev.hermod.ui.kit.MenuButton(label = stringResource(R.string.pick_person)) { close ->
+        for (person in choices) {
+            IconMenuItem(person, Icons.Filled.PersonAdd) { close(); pick(person) }
+        }
+    }
+}
+
+@Composable
+private fun MemberPicker(state: ConnectionState, target: Target, pick: (String) -> Unit) {
+    val audience = state.audience?.takeIf { it.conversation == target } ?: return
+    PersonPicker(audience.hearers.map { it.address } + audience.disconnected + audience.elsewhere, state.address, pick)
+}
+
+@Composable
+private fun InvitePersonDialog(state: ConnectionState, target: Target, name: String, onDismiss: () -> Unit) {
+    var who by remember(target) { mutableStateOf("") }
+    val needed = stringResource(R.string.field_needed)
+    KitDialog(
+        title = stringResource(R.string.invite_title, name), onDismiss = onDismiss,
+        confirm = DialogAction(stringResource(R.string.invite_button), blockedBy = needed.takeIf { who.isBlank() }) {
+            Connection.inviteToChannel(target.name, who.trim())
+            onDismiss()
+        },
+    ) {
+        PersonPicker(state.contacts.map { it.address.ifEmpty { it.name } }, state.address) { who = it }
+        KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.add_contact_address),
+            hint = stringResource(R.string.invite_about), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
     }
 }

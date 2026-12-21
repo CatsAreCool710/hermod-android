@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Select members or contacts for invitations, reports and channel actions. Filter accounts and return from a report to its row in server order. Offer Block on Requests.
+
 - Keep drafts and list positions during navigation. Support keyboard Talk, restore focus when overlays close, offer conversation row actions and group joining and browsing under Join channel.
 
 - Open Account and Settings from the top bar. Verify email on the Sign-in and security page and use Send again without retyping the address. Find reports, privacy, recovery and deletion under Account.

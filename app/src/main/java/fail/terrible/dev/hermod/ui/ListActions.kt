@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Close
+import fail.terrible.dev.hermod.ui.kit.returnAfter
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -221,6 +222,17 @@ private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDi
     }
 }
 
+@Composable
+private fun BlockSender(row: String, address: String, name: String) {
+    var open by remember(row, address) { mutableStateOf(false) }
+    KitButton(
+        label = stringResource(R.string.block_request, name),
+        modifier = Modifier.returnAfter(open),
+        onClick = { open = true },
+    )
+    if (open) BlockDialog(address, name) { open = false }
+}
+
 /** Channel invitations and contact requests waiting, each with its answers. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -251,6 +263,7 @@ internal fun RequestsList(state: ConnectionState) {
                     description = stringResource(R.string.invitation_decline_named, i.channel),
                     onClick = { Connection.declineInvitation(i.id) },
                 )
+                BlockSender(i.id, i.from, i.from)
             }
         }
         SwitchRow(
@@ -275,6 +288,7 @@ internal fun RequestsList(state: ConnectionState) {
                     description = stringResource(R.string.contact_request_decline_named, who),
                     onClick = { Connection.declineContact(r.name) },
                 )
+                BlockSender(r.name, r.address.ifEmpty { r.name }, who)
             }
         }
         // For a channel's admins and owners: who asks to join it.

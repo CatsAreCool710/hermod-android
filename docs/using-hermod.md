@@ -63,7 +63,8 @@ On **Contacts** and the channel tabs, in order:
    "nobody online", and how many voice messages you've missed there.
 5. The conversations.
 
-**Requests** has no **Sort and show**: it lists what waits, newest first.
+**Requests** lists what waits, newest first. Use **Block** to review
+blocking the sender of a contact request or channel invitation.
 
 ### Kinds of channel
 
