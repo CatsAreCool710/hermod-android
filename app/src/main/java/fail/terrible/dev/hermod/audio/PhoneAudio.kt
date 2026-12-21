@@ -9,6 +9,7 @@ import android.media.AudioDeviceInfo
 import android.os.Handler
 import android.os.Looper
 import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
 import fail.terrible.dev.hermod.settings.Phone
 import fail.terrible.dev.hermod.ui.kit.tellScreenReader
 import android.media.AudioFocusRequest
@@ -44,6 +45,10 @@ class PhoneAudio(context: Context) : AudioRouting {
     private var playing = false
     /** Your voice is going out: a turn, by the talk key or voice activity. Focus and routing follow this. */
     private var recording = false
+    /** Input AAudio opened, which may differ from the output route. */
+    private var inputId = 0
+    private var callInput: Int? = null
+    private var lostInput = false
     /** The output in use while playing, so it is undone as it was done. */
     private var output: VoiceOutput? = null
     private var focus: AudioFocusRequest? = null
@@ -60,12 +65,25 @@ class PhoneAudio(context: Context) : AudioRouting {
 
     private fun changed(devices: Array<out AudioDeviceInfo>, added: Boolean) {
         val headsets = devices.filter { it.type in HEADSETS }
-        if (headsets.isEmpty()) return
-        synchronized(lock) {
-            if (!playing && !recording) return
-            route()
+        val state = Connection.state.value
+        val waiting = state.requestedTalk != null
+        val removed = !added && synchronized(lock) {
+            devices.any {
+                lostMicrophone(
+                    recording || state.talking || waiting,
+                    inputId,
+                    callInput,
+                    it.id,
+                    it.isSource && it.type in HEADSET_MICS,
+                )
+            }
         }
-        val name = headsets.first().productName?.toString()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.headset)
+        if (removed) inputLost()
+        synchronized(lock) {
+            if (!removed && (headsets.isEmpty() || (!playing && !recording))) return
+            if (!removed) route()
+        }
+        val name = (headsets.firstOrNull() ?: devices.first()).productName?.toString()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.headset)
         context.tellScreenReader(context.getString(if (added) R.string.headset_connected else R.string.headset_gone, name))
     }
 
@@ -87,7 +105,25 @@ class PhoneAudio(context: Context) : AudioRouting {
      * microphone type while voice activity is on.
      */
     override fun inputActive(active: Boolean) = guarded("input") {
-        if (!active) synchronized(lock) { effects.release() }
+        synchronized(lock) {
+            inputId = 0
+            if (active) lostInput = false else effects.release()
+        }
+    }
+
+    override fun inputDevice(deviceId: Int) {
+        synchronized(lock) { inputId = deviceId }
+    }
+
+    override fun inputLost() = guarded("microphone disconnected") {
+        val stop = synchronized(lock) {
+            val newLoss = !lostInput
+            lostInput = true
+            newLoss
+        }
+        // KeepAliveService clears HeadsetHold when the request or turn ends.
+        // The key-up itself may never arrive. Call the engine outside the lock.
+        if (stop) Connection.talkStop()
     }
 
     /** A turn of yours starts or ends: focus, and a headset's microphone, while it is on. */
@@ -161,7 +197,8 @@ class PhoneAudio(context: Context) : AudioRouting {
      * recording, else a call's device while playing one; with neither, back to normal.
      */
     private fun route() {
-        val headset = if (recording) callMic() else null
+        val headset = if (recording && !lostInput) callMic() else null
+        callInput = headset?.id
         val want = headset ?: if (playing) output?.device(audio) else null
         val needsMode = want != null || (playing && output?.call == true)
         if (needsMode) {
@@ -244,3 +281,12 @@ class PhoneAudio(context: Context) : AudioRouting {
         )
     }
 }
+
+/** An output-only change must leave a different microphone alone. */
+internal fun lostMicrophone(
+    active: Boolean,
+    input: Int,
+    callDevice: Int?,
+    removed: Int,
+    headsetSource: Boolean,
+): Boolean = active && (removed == input && input != 0 || callDevice == removed || (input == 0 && headsetSource))

@@ -248,6 +248,10 @@ Wait for the talk-permit tone before speaking. Hermod leaves out
 sound captured while you wait. A repeated start while waiting does
 not create a second request. A refusal clears the waiting indication.
 
+If the headset microphone disconnects while you wait or talk, the turn
+ends even if the button never sends a release. Check which microphone
+is connected before pressing again.
+
 When you release, Hermod finishes sending sound recorded before
 release, including samples still in the microphone's buffer. Your
 server can wait up to

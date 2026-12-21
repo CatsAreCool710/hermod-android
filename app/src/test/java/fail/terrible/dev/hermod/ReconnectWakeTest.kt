@@ -4,11 +4,32 @@
 package fail.terrible.dev.hermod
 
 import fail.terrible.dev.hermod.audio.HeadsetHold
+import fail.terrible.dev.hermod.audio.lostMicrophone
 import fail.terrible.dev.hermod.engine.ConnectionState.Phase
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HeadsetHoldTest {
+    @Test
+    fun losingTheRoutedMicrophoneEndsAHeldPressEvenWithoutKeyUp() {
+        val events = mutableListOf<String>()
+        val hold = HeadsetHold({ events += "ask" }, { events += "stop" })
+        hold.press(false)
+        assertEquals(false, lostMicrophone(true, 7, 8, 9, true))
+        assertEquals(false, lostMicrophone(false, 7, 8, 7, true))
+        assertEquals(true, lostMicrophone(true, 7, 8, 8, false))
+        assertEquals(true, lostMicrophone(true, 0, null, 7, true))
+        assertEquals(false, lostMicrophone(true, 0, null, 9, false))
+        if (lostMicrophone(true, 7, 8, 7, true)) {
+            events += "stop"
+            hold.ended()
+        }
+        hold.release()
+        hold.press(false)
+        hold.release()
+        assertEquals(listOf("ask", "stop", "ask", "stop"), events)
+    }
+
     @Test
     fun aRapidReplyNeedsAnotherPress() {
         val events = mutableListOf<String>()
