@@ -61,7 +61,8 @@ private const val EMOJI_WARMUP_MS = 1500L
 @Composable
 internal fun MessageComposer(key: String, label: String, onSend: (String) -> Unit) {
     val ctx = LocalContext.current
-    var input by rememberSaveable(key, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
+    val drafts = LocalDrafts.current
+    var input by remember(drafts, key) { drafts.field(key) }
     var emojiOpen by rememberSaveable(key) { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     var tone by remember { mutableIntStateOf(EmojiRecents.tone(ctx)) }
@@ -214,3 +215,11 @@ internal fun MessageComposer(key: String, label: String, onSend: (String) -> Uni
         }
     }
 }
+
+/** The session owns edits, never a saved Android state bundle. */
+internal class MessageDrafts {
+    private val fields = mutableMapOf<String, androidx.compose.runtime.MutableState<TextFieldValue>>()
+    fun field(key: String) = fields.getOrPut(key) { mutableStateOf(TextFieldValue("")) }
+}
+
+internal val LocalDrafts = androidx.compose.runtime.staticCompositionLocalOf { MessageDrafts() }

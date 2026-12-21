@@ -187,14 +187,22 @@ class MainActivity : ComponentActivity() {
             )
         }
         if (loggedIn) fail.terrible.dev.hermod.ui.MailNotices(state.mail)
+        // Only the connected session owns list positions, routes and drafts.
+        val session = state.phase == ConnectionState.Phase.CONNECTED || state.phase == ConnectionState.Phase.RECONNECTING
+        val pages = if (session) androidx.compose.runtime.key(state.address) {
+            androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+        } else null
+        val drafts = if (session) remember(state.address) { fail.terrible.dev.hermod.ui.MessageDrafts() } else null
         when {
             about -> AboutScreen(onBack = { about = false })
             settings && loggedIn -> SettingsScreen(state, account = account, onBack = { settings = false })
             admin && loggedIn -> AdminScreen(state, adminStart, onBack = { admin = false })
             state.linkCode != null -> LinkScreen(state.linkCode!!)
-            state.phase == ConnectionState.Phase.CONNECTED || state.phase == ConnectionState.Phase.RECONNECTING ->
-                // After the first login, the setup, until each step is allowed or passed.
-                if (setupUnfinished(phone.setupSeen)) SetupScreen() else ConversationsScreen(state, menu)
+            pages != null && drafts != null -> pages.SaveableStateProvider("lists") {
+                androidx.compose.runtime.CompositionLocalProvider(fail.terrible.dev.hermod.ui.LocalDrafts provides drafts) {
+                    if (setupUnfinished(phone.setupSeen)) SetupScreen() else ConversationsScreen(state, menu)
+                }
+            }
             else -> LoginScreen(state, onAbout = { about = true })
         }
     }

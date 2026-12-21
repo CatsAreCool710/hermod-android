@@ -19,6 +19,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalWindowInfo
+import fail.terrible.dev.hermod.ui.kit.focusHighlight
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -67,7 +76,8 @@ import uniffi.hermod_mobile.TalkKey
 fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val tell = LocalFeedback.current
-    val key = remember { TalkKey() }
+    val key = remember(target) { TalkKey() }
+    val hardware = remember(target) { HardwareTalk() }
     val scope = rememberCoroutineScope()
     val waiting = remember { arrayOfNulls<Job>(1) }
     fun live() = Connection.state.value.let { it.talking && it.talkingTo == target }
@@ -107,6 +117,24 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolea
         }
     }
 
+    fun press(toggle: Boolean) {
+        if (toggle) act(if (active()) TalkAction.STOP else TalkAction.START)
+        else act(key.down(false, active()))
+    }
+
+    fun release(released: Boolean) {
+        if (released) act(key.up(false, live())) else act(TalkAction.STOP)
+    }
+
+    fun cancelHeld() {
+        if (hardware.cancel()) release(false)
+    }
+
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused) {
+        if (!windowFocused) cancelHeld()
+    }
+
     // A turn ended some other way (refused, cut off): the next press starts afresh.
     LaunchedEffect(talking, pending) {
         if (!active()) {
@@ -116,7 +144,7 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolea
     }
     DisposableEffect(target) {
         onDispose {
-            if (requested()) act(TalkAction.STOP)
+            if (hardware.cancel() || requested()) act(TalkAction.STOP)
         }
     }
 
@@ -136,22 +164,29 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolea
             .padding(16.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(if (talking) colors.error else if (target == null) colors.surfaceVariant else colors.primary)
+            .focusHighlight()
+            .onFocusChanged { if (!it.isFocused) cancelHeld() }
+            .onKeyEvent { event ->
+                if (target == null || event.key !in talkKeys) return@onKeyEvent false
+                when (event.type) {
+                    KeyEventType.KeyDown -> if (hardware.down(event.key, pressToStart)) press(pressToStart)
+                    KeyEventType.KeyUp -> if (hardware.up(event.key)) release(true)
+                    else -> return@onKeyEvent false
+                }
+                true
+            }
+            .focusable(enabled = target != null)
             .pointerInput(target) {
                 if (target == null) return@pointerInput
                 awaitEachGesture {
                     awaitFirstDown()
-                    if (pressToStart) {
-                        // Press to start, press again to stop; letting go does nothing.
-                        act(if (active()) TalkAction.STOP else TalkAction.START)
-                        waitForUpOrCancellation()
-                        return@awaitEachGesture
-                    }
-                    act(key.down(false, active()))
+                    val toggle = pressToStart
+                    press(toggle)
                     var released = false
                     try {
                         released = waitForUpOrCancellation() != null
                     } finally {
-                        if (released) act(key.up(false, live())) else act(TalkAction.STOP)
+                        if (!toggle) release(released)
                     }
                 }
             }
@@ -162,7 +197,7 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolea
                     disabled()
                 } else {
                     onClick {
-                        if (active()) act(TalkAction.STOP) else act(TalkAction.START)
+                        press(true)
                         true
                     }
                     customActions = listOf(
@@ -178,5 +213,28 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolea
             style = MaterialTheme.typography.titleLarge,
             color = if (talking) colors.onError else if (target == null) colors.onSurfaceVariant else colors.onPrimary,
         )
+    }
+}
+
+internal val talkKeys = setOf(Key.Spacebar, Key.Enter, Key.NumPadEnter, Key.DirectionCenter)
+
+/** Ignore repeats and unmatched releases. A toggle never owns a held turn. */
+internal class HardwareTalk {
+    private var held: Key? = null
+    private var toggle = false
+
+    fun down(key: Key, toggles: Boolean): Boolean {
+        if (held != null || key !in talkKeys) return false
+        held = key
+        toggle = toggles
+        return true
+    }
+
+    fun up(key: Key) = held == key && cancel()
+
+    fun cancel(): Boolean {
+        val stop = held != null && !toggle
+        held = null
+        return stop
     }
 }

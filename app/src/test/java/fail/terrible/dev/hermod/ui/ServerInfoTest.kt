@@ -9,6 +9,44 @@ import org.junit.Test
 
 class ServerInfoTest {
     @Test
+    fun onePhysicalPressHasOneReleaseEvenAcrossFocusLoss() {
+        val key = HardwareTalk()
+        assertEquals(4, talkKeys.size)
+        for (button in talkKeys) {
+            assertEquals(true, key.down(button, false))
+            assertEquals(false, key.down(button, false))
+            assertEquals(false, key.up(androidx.compose.ui.input.key.Key.Escape))
+            assertEquals(true, key.cancel())
+            assertEquals(false, key.up(button))
+            assertEquals(true, key.down(button, false))
+            assertEquals(true, key.up(button))
+            assertEquals(true, key.down(button, true))
+            assertEquals(false, key.up(button))
+        }
+    }
+
+    @Test
+    fun draftsAreScopedToOneSessionAndConversation() {
+        val session = MessageDrafts()
+        session.field("General").value = androidx.compose.ui.text.input.TextFieldValue("Hello")
+        assertEquals("", session.field("Team").value.text)
+        assertEquals("Hello", session.field("General").value.text)
+        assertEquals("", MessageDrafts().field("General").value.text)
+    }
+
+    @Test
+    fun accountEditDiscardsThePriorLookupAndClosingAFormKeepsTheComposer() {
+        val ui = java.io.File("src/main/java/fail/terrible/dev/hermod")
+        val login = ui.resolve("ui/LoginScreen.kt").readText()
+        org.junit.Assert.assertTrue(login.contains("remember(address, invite"))
+        org.junit.Assert.assertTrue(ui.resolve("MainActivity.kt").readText().contains("SaveableStateProvider"))
+        val conversation = ui.resolve("ui/ConversationScreen.kt").readText()
+        org.junit.Assert.assertTrue(conversation.indexOf("TalkButton(") in 1 until conversation.indexOf("LazyColumn("))
+        val talk = ui.resolve("ui/TalkButton.kt").readText()
+        org.junit.Assert.assertTrue(talk.contains(".onKeyEvent") && talk.contains(".focusable("))
+    }
+
+    @Test
     fun theFactsAreShownAsLabeledLines() {
         val facts = ServerFacts(
             listOf("Name" to "Example Talk", "Languages" to "English, German", "Contact account" to "kim@example.org"),

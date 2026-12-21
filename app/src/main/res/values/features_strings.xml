@@ -13,10 +13,10 @@
     <string name="account_history_summary">Keep on the server for</string>
     <string name="account_security">Sign-in and security</string>
     <string name="account_web">Open account page in browser</string>
-    <string name="add_channel_about">Join a public channel on your server by name. For an invite-only channel, use its link.</string>
+    <string name="add_channel_about">Enter a name or paste a link. To browse, choose Find public channels.</string>
     <string name="add_channel_button">Join</string>
-    <string name="add_channel_name">Channel name</string>
-    <string name="add_channel_title">Find a channel</string>
+    <string name="add_channel_name">Channel name or link</string>
+    <string name="add_channel_title">Join channel</string>
     <string name="add_contact_about">They get a contact request, and become a contact when they accept.</string>
     <string name="add_contact_address">Address, like kim@example.org</string>
     <string name="add_contact_button">Add</string>
@@ -193,9 +193,9 @@
     <string name="links_revoke_ask">Revoke link %1$d to %2$s? Nobody can join with it afterwards. Those who joined with it stay.</string>
     <string name="links_revoke_all">Revoke all</string>
     <string name="links_revoke_all_ask">Revoke every invite link to %1$s? Nobody can join with them afterwards. The channel\'s key does not change, nobody is banned, and its members stay.</string>
-    <string name="menu_public_list">Public channels…</string>
-    <string name="public_list_title">Public channels</string>
-    <string name="public_list_title_on">Public channels on %1$s</string>
+    <string name="menu_public_list">Find public channels…</string>
+    <string name="public_list_title">Find public channels</string>
+    <string name="public_list_title_on">Find public channels on %1$s</string>
     <string name="public_list_heading">Channels on your server\'s public list</string>
     <string name="public_list_heading_on">Channels on the public list of %1$s</string>
     <string name="public_list_other">Another server…</string>
@@ -279,7 +279,7 @@
     <string name="link_title">Invite link to %1$s</string>
     <string name="loading">Loading…</string>
     <string name="login_scan">Scan a login QR code</string>
-    <string name="menu_add_channel">Find a channel…</string>
+    <string name="menu_add_channel">Join channel…</string>
     <string name="menu_add_contact">Add contact…</string>
     <string name="menu_deafen">Deafen</string>
     <string name="menu_exit">Exit</string>
@@ -821,4 +821,4 @@
     <string name="staff_account_warning">The warning</string>
     <string name="staff_account_reason_told">The reason, which they are told (optional)</string>
     <string name="staff_account_reason_record">The reason, for the server\'s record; they are not told (optional)</string>
-    <string name="account_contacts">Contacts and invites</string>\n    <string name="account_delete">Delete account</string>\n    <string name="account_password_again">Repeat new password</string>\n    <string name="account_password_mismatch">The new passwords must match.</string>\n    <string name="account_password_effect">Enter your current password and the new password twice. Your other devices and browsers will be logged out.</string>\n</resources>
+    <string name="account_contacts">Contacts and invites</string>\n    <string name="account_delete">Delete account</string>\n    <string name="account_password_again">Repeat new password</string>\n    <string name="account_password_mismatch">The new passwords must match.</string>\n    <string name="account_password_effect">Enter your current password and the new password twice. Your other devices and browsers will be logged out.</string>\n    <string name="current_server_info">%1$s (%2$s)</string>\n    <string name="conversation_history_heading">History</string>\n    <string name="row_mute">Mute notifications</string>\n    <string name="row_unmute">Unmute notifications</string>\n</resources>

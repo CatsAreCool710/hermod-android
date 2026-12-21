@@ -144,17 +144,15 @@ every tab, in this order:
   reserved for accounts are reserved for channels too, such as Admin or
   Staff: Hermod says "Invalid channel name: name cannot start with -."
   or "The name Admin is reserved. Choose another name."
-- **Find a channel…**: join a public channel on your server, by name.
+- **Join channel…** accepts a name or link and offers **Join with a link…**
+  for scanning and **Find public channels** for browsing.
+  Choose **Join** for a public channel or **Ask to join** for a private
+  one that takes requests. **Another server…** opens a directory by domain.
+  If a directory has more than 500 channels, join by name.
 - **Add contact…**: by address. They get a contact request, and become a
   contact when they accept.
-- **Public channels…**, on the channel tabs: your server's public list,
-  with **Join**, or **Ask to join** for an invite-only channel that takes
-  requests; Hermod asks first. **Another server…** shows another
-  server's list, by its domain. A list holds up to 500 channels; a server
-  with more says so in the last line, and you find the rest by name with
-  **Find a channel…**.
 - **Listening…**, on the channel tabs: see [listening](#listening).
-- **Join with a link…**, on the channel tabs and **Requests**: a
+- **Join channel… > Join with a link…** accepts a
   channel's invite link, a contact link, or an invitation to a server,
   pasted or scanned. For a channel or contact link Hermod first says
   what it is, such as "Join test? A private channel made by
@@ -223,16 +221,25 @@ screen, has:
 
 ## A conversation
 
+Long press a list row or use its accessibility actions to talk, mute
+notifications, mark the conversation read or unread, or open its settings.
+When you return from Settings, your place and unsent message stay in
+the open session. Logging out clears drafts.
+
 A conversation has, from top to bottom:
 
 1. **Back** (on a narrow screen), **Conversation options** and
    **Conversation settings**.
-2. The history: messages and voice messages, oldest first, newest at the
-   bottom. "No messages yet." when there are none.
-3. **Message to** the conversation, with **Insert emoji**, and **Send**.
-4. The talk button.
+2. **Talk** or a notice if you can only listen.
+3. **History** shows the oldest item first. It follows new messages while
+   you are at the end. Scroll back to read older ones without jumping.
+4. **Message to** the conversation, with **Insert emoji** and **Send**.
 
 ### Talking
+
+Tab to Talk and use Space, Enter or the directional pad center button.
+A held turn stops when the button loses focus. Repeated key events
+during one press do not count as a double tap.
 
 The talk button is read as **Talk to** and the conversation's name, and
 as **Talking to** while you talk. By default you hold it to talk and

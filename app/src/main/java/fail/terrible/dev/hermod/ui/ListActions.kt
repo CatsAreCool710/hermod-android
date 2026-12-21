@@ -59,13 +59,7 @@ fun ListActionDialog(action: ListAction, state: ConnectionState, onDismiss: () -
             Column { StatusChoices(state) }
         }
         ListAction.NEW_CHANNEL -> NewChannelDialog(state, tab?.kind, onDismiss)
-        ListAction.ADD_CHANNEL -> OneFieldDialog(
-            title = stringResource(R.string.add_channel_title),
-            label = stringResource(R.string.add_channel_name),
-            hint = stringResource(R.string.add_channel_about),
-            confirm = stringResource(R.string.add_channel_button),
-            onDismiss = onDismiss,
-        ) { Connection.addChannel(it) }
+        ListAction.ADD_CHANNEL -> JoinChannelDialog(state, onDismiss)
         ListAction.ADD_CONTACT -> OneFieldDialog(
             title = stringResource(R.string.add_contact_title),
             label = stringResource(R.string.add_contact_address),
@@ -393,4 +387,31 @@ private fun kindAbout(kind: ChannelKind) = when (kind) {
     ChannelKind.PRIVATE -> R.string.new_channel_private_about
     ChannelKind.PUBLIC -> R.string.new_channel_public_about
     ChannelKind.LOCAL -> R.string.new_channel_local_about
+}
+
+@Composable
+private fun JoinChannelDialog(state: ConnectionState, onDismiss: () -> Unit) {
+    var route by remember { mutableStateOf<ListAction?>(null) }
+    when (route) {
+        ListAction.PUBLIC_LIST -> PublicChannelsDialog(state) { route = null }
+        ListAction.JOIN_LINK -> JoinLinkDialog { route = null }
+        else -> {
+            var name by remember { mutableStateOf("") }
+            val needed = stringResource(R.string.field_needed)
+            KitDialog(
+                title = stringResource(R.string.add_channel_title),
+                onDismiss = onDismiss,
+                confirm = DialogAction(stringResource(R.string.add_channel_button), blockedBy = needed.takeIf { name.isBlank() }) {
+                    if (name.trim().startsWith("hermod:", ignoreCase = true)) Connection.askJoinLink(name)
+                    else Connection.addChannel(name.trim())
+                    onDismiss()
+                },
+            ) {
+                KitField(value = name, onValueChange = { name = it }, label = stringResource(R.string.add_channel_name),
+                    hint = stringResource(R.string.add_channel_about), modifier = Modifier.fillMaxWidth())
+                KitButton(label = stringResource(R.string.menu_join_link), onClick = { route = ListAction.JOIN_LINK })
+                KitButton(label = stringResource(R.string.menu_public_list), onClick = { route = ListAction.PUBLIC_LIST })
+            }
+        }
+    }
 }

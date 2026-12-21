@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.remember
 import fail.terrible.dev.hermod.ui.kit.focusHighlight
+import fail.terrible.dev.hermod.ui.kit.returnAfter
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -37,6 +38,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import fail.terrible.dev.hermod.ui.kit.Heading
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -138,14 +142,20 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
         return
     }
     val settingsLabel = stringResource(R.string.conversation_settings)
-    // Opens at the newest, and follows new items.
-    LaunchedEffect(target, state.history.size) {
-        if (state.history.isNotEmpty()) list.scrollToItem(state.history.lastIndex)
+    // A restored list can be reading older items. Only follow from the end.
+    var following by rememberSaveable(target) { mutableStateOf(true) }
+    LaunchedEffect(target, list) {
+        androidx.compose.runtime.snapshotFlow { list.isScrollInProgress to list.canScrollForward }.collect { (moving, more) ->
+            if (moving) following = !more
+        }
+    }
+    LaunchedEffect(target, state.history.lastOrNull()?.id) {
+        if (following && state.history.isNotEmpty()) list.scrollToItem(state.history.lastIndex)
     }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(name) },
+                title = { Text(name, Modifier.semantics { heading() }) },
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
@@ -160,7 +170,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                             IconMenuItem(stringResource(R.string.play_missed, missed), Icons.Filled.PlayArrow) { close(); Connection.playMissed(target) }
                         }
                         IconMenuItem(stringResource(R.string.stop_playing), Icons.Filled.Stop) { close(); Connection.stopPlaying() }
-                        for ((label, act) in markActions(target)) {
+                        for ((label, act) in markActions(state, target)) {
                             IconMenuItem(label, Icons.Filled.DoneAll) { close(); act() }
                         }
                         if (state.find(target) != null) {
@@ -178,6 +188,13 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            val listener = (state.find(target) as? fail.terrible.dev.hermod.engine.Channel)?.listener == true
+            if (listener) {
+                Text(stringResource(R.string.listener_only, name), Modifier.fillMaxWidth().padding(16.dp))
+            } else {
+                TalkButton(target, name, state.talking && state.talkingTo == target, state.requestedTalk == target)
+            }
+            Heading(stringResource(R.string.conversation_history_heading))
             if (state.history.isEmpty()) {
                 Text(stringResource(R.string.history_empty), Modifier.padding(16.dp))
             }
@@ -187,6 +204,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                 items(state.history, key = { it.id }) { item ->
                     HistoryRow(
                         item,
+                        overlay = item.id in listOf(actionsFor, customFor, whoFor, reportFor, deleteFor),
                         onPlay = if (item.kind is HistoryItem.Kind.Voice) ({ Connection.playItem(target, item.id) }) else null,
                         onReply = { replyTo = item.id },
                         onActions = { actionsFor = item.id },
@@ -209,10 +227,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                 }
             }
             // A listener hears and reads only; the engine refuses their talking with its own words.
-            if ((state.find(target) as? fail.terrible.dev.hermod.engine.Channel)?.listener == true) {
-                Text(stringResource(R.string.listener_only, name), Modifier.fillMaxWidth().padding(16.dp))
-                return@Column
-            }
+            if (listener) return@Column
             MessageComposer(
                 key = target.toJson(),
                 label = stringResource(R.string.message_to, name),
@@ -221,7 +236,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                     replyTo = null
                 },
             )
-            TalkButton(target, name, state.talking && state.talkingTo == target, target != null && state.requestedTalk == target)
+
         }
     }
 }
@@ -235,6 +250,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
 @Composable
 private fun HistoryRow(
     item: HistoryItem,
+    overlay: Boolean,
     onPlay: (() -> Unit)?,
     onReply: () -> Unit,
     onActions: () -> Unit,
@@ -251,6 +267,7 @@ private fun HistoryRow(
         Text(
             line,
             Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .returnAfter(overlay)
                 .combinedClickable(onClick = { onPlay?.invoke() }, onLongClick = onActions)
                 .clearAndSetSemantics {
                     contentDescription = line

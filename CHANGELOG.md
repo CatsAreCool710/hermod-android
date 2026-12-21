@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Keep drafts and list positions during navigation. Support keyboard Talk, restore focus when overlays close, offer conversation row actions and group joining and browsing under Join channel.
+
 - Open Account and Settings from the top bar. Verify email on the Sign-in and security page and use Send again without retyping the address. Find reports, privacy, recovery and deletion under Account.
 
 - Keep messages unread when speech is disabled, interrupted or unable to confirm that a line finished.

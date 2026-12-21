@@ -183,13 +183,13 @@ fun Modifier.dpadColorWheel(
 @Composable
 fun ReturnFocusOnClose(open: Boolean, target: FocusRequester) {
     var wasOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(open) {
+    val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(open, windowFocused) {
         if (open) {
             wasOpen = true
-        } else if (wasOpen) {
+        } else if (wasOpen && windowFocused) {
+            withFrameNanos { }
             wasOpen = false
-            // Once the sheet's window has gone and ours has focus again.
-            kotlinx.coroutines.delay(100)
             runCatching { target.requestFocus() }
         }
     }
@@ -356,4 +356,12 @@ fun rememberRefocus(): Refocus {
     var asks by remember { mutableIntStateOf(0) }
     LaunchedEffect(asks) { if (asks > 0) runCatching { requester.requestFocus() } }
     return remember { Refocus(requester) { asks++ } }
+}
+
+/** Keep the requester with the opener throughout the overlay's lifetime. */
+@Composable
+fun Modifier.returnAfter(open: Boolean): Modifier {
+    val requester = remember { FocusRequester() }
+    ReturnFocusOnClose(open, requester)
+    return this.focusRequester(requester)
 }

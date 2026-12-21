@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.HearingDisabled
-import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.PersonAdd
@@ -91,6 +90,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import fail.terrible.dev.hermod.engine.SortOrder
 import fail.terrible.dev.hermod.engine.Target
+import fail.terrible.dev.hermod.engine.find
 import fail.terrible.dev.hermod.ui.kit.Choice
 import fail.terrible.dev.hermod.ui.kit.Heading
 import fail.terrible.dev.hermod.ui.kit.RadioGroup
@@ -111,6 +111,7 @@ import fail.terrible.dev.hermod.ui.kit.KitButton
 import fail.terrible.dev.hermod.ui.kit.KitSheet
 import fail.terrible.dev.hermod.ui.kit.SwitchRow
 import fail.terrible.dev.hermod.ui.kit.focusHighlight
+import fail.terrible.dev.hermod.ui.kit.returnAfter
 import fail.terrible.dev.hermod.ui.kit.rememberTellScreenReader
 
 /**
@@ -211,6 +212,11 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
     val places = MainTab.entries.associateWith { t ->
         rememberSaveable(saver = LazyListState.Saver, key = "list-${t.name}") { LazyListState() }
     }
+    var forRow by remember { mutableStateOf<Pair<Target, String>?>(null) }
+    forRow?.let { (target, name) ->
+        ConversationSettingsScreen(state, target, name) { forRow = null }
+        return
+    }
     val mayReports = state.role != null && AdminPage.REPORTS.open(state.role)
     val maySettings = state.role != null && AdminPage.SETTINGS.open(state.role)
     // The tabs come before the list for a screen reader, though they are at the bottom, so
@@ -225,7 +231,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                     TopAction(stringResource(R.string.settings_account), Icons.Filled.AccountCircle, menu.account)
                     TopAction(stringResource(R.string.settings_title), Icons.Filled.Settings, menu.settings)
                     if (sorts) {
-                        IconButton(onClick = { sortOpen = true }, modifier = Modifier.focusHighlight()) {
+                        IconButton(onClick = { sortOpen = true }, modifier = Modifier.returnAfter(sortOpen).focusHighlight()) {
                             Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = sortAndShowName(state, show))
                         }
                     }
@@ -237,6 +243,8 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                             ).isNotEmpty(),
                             mayUndo = System.currentTimeMillis() < state.undoUntil,
                         )) {
+                            // Those two routes live together under Join channel.
+                            if (item == MenuItem.JOIN_LINK || item == MenuItem.PUBLIC_LIST) continue
                             val (label, icon) = menuLabel(item, state)
                             IconMenuItem(label, icon) {
                                 close()
@@ -358,7 +366,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             }
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = places.getValue(tab)) {
                 items(rows, key = { it.target.toJson() }) { row ->
-                    ConversationRow(row, row.target == state.open, onOpen)
+                    ConversationRow(row, state, row.target == state.open, onOpen) { forRow = row.target to row.name }
                 }
             }
         }
@@ -447,14 +455,29 @@ private data class Row(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ConversationRow(row: Row, open: Boolean, onOpen: (Target) -> Unit) {
+private fun ConversationRow(row: Row, state: ConnectionState, open: Boolean, onOpen: (Target) -> Unit, settings: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val pins = pinActions(row.target, row.pinned, row.localPinned)
-    val marks = markActions(row.target)
-    val actions = marks + pins
+    val marks = markActions(state, row.target)
+    val item = state.find(row.target) ?: return
+    var talk by remember { mutableStateOf(false) }
+    if (talk) {
+        InfoDialog(title = row.name, onDismiss = { talk = false }) {
+            TalkButton(row.target, row.name, state.talking && state.talkingTo == row.target, state.requestedTalk == row.target)
+        }
+    }
+    val extra = buildList<Pair<String, () -> Unit>> {
+        if ((item as? fail.terrible.dev.hermod.engine.Channel)?.listener != true) {
+            add(stringResource(R.string.talk_to, row.name) to { talk = true })
+        }
+        add(stringResource(if (item.muted) R.string.row_unmute else R.string.row_mute) to { Connection.setMuted(row.target, !item.muted) })
+        add(stringResource(R.string.conversation_settings_menu) to settings)
+    }
+    val actions = extra + marks + pins
     Box {
         Column(
             Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .returnAfter(menu || talk)
                 .combinedClickable(onClick = { onOpen(row.target) }, onLongClick = { menu = true })
                 .clearAndSetSemantics {
                     contentDescription = "${row.name}, ${row.details}"
@@ -483,6 +506,9 @@ private fun ConversationRow(row: Row, open: Boolean, onOpen: (Target) -> Unit) {
             }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            for ((label, act) in extra) {
+                IconMenuItem(label, Icons.Filled.Tune) { menu = false; act() }
+            }
             for ((label, act) in marks) {
                 IconMenuItem(label, Icons.Filled.DoneAll) { menu = false; act() }
             }
@@ -495,10 +521,12 @@ private fun ConversationRow(row: Row, open: Boolean, onOpen: (Target) -> Unit) {
 
 /** Marking a conversation read and heard, or unread, on every device of the account. */
 @Composable
-internal fun markActions(target: Target): List<Pair<String, () -> Unit>> = listOf(
-    stringResource(R.string.mark_read) to { Connection.markRead(target) },
-    stringResource(R.string.mark_unread) to { Connection.markUnread(target) },
-)
+internal fun markActions(state: ConnectionState, target: Target): List<Pair<String, () -> Unit>> =
+    if (ListFilter.waiting(target, state.missed, state.unread)) {
+        listOf(stringResource(R.string.mark_read) to { Connection.markRead(target) })
+    } else {
+        listOf(stringResource(R.string.mark_unread) to { Connection.markUnread(target) })
+    }
 
 /** What can be done about a conversation's pin: on every device, and on this phone, leaving out what it already is. */
 @Composable

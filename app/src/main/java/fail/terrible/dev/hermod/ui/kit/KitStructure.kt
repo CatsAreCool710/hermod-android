@@ -90,7 +90,7 @@ fun MenuButton(
         KitButton(
             label = label,
             onClick = { open = true },
-            modifier = modifier.then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            modifier = modifier.returnAfter(open).then(if (tag != null) Modifier.testTag(tag) else Modifier)
                 .semantics { menuSemantics(open) { open = it } },
             style = style,
             description = description,
@@ -102,7 +102,16 @@ fun MenuButton(
 /** A named action in the top bar, reachable without opening the menu. */
 @Composable
 fun TopAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.focusHighlight()) {
+    val target = remember { FocusRequester() }
+    var returning by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (returning) {
+            androidx.compose.runtime.withFrameNanos { }
+            runCatching { target.requestFocus() }
+            returning = false
+        }
+    }
+    IconButton(onClick = { returning = true; onClick() }, modifier = Modifier.focusRequester(target).focusHighlight()) {
         Icon(icon, contentDescription = label)
     }
 }
@@ -114,7 +123,7 @@ fun ActionsMenuButton(description: String, content: @Composable (close: () -> Un
     Box {
         IconButton(
             onClick = { open = true },
-            modifier = Modifier.focusHighlight().semantics { menuSemantics(open) { open = it } },
+            modifier = Modifier.returnAfter(open).focusHighlight().semantics { menuSemantics(open) { open = it } },
         ) { Icon(Icons.Default.MoreVert, contentDescription = description) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) { content { open = false } }
     }

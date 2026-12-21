@@ -45,7 +45,7 @@ private suspend fun readFacts(address: String): ServerFacts = withContext(Dispat
 fun ServerInfoSection(address: String) {
     var facts by remember(address) { mutableStateOf<ServerFacts?>(null) }
     LaunchedEffect(address) { facts = readFacts(address) }
-    Heading(stringResource(R.string.server_info_heading))
+    Heading(stringResource(R.string.current_server_info, stringResource(R.string.server_info_heading), address.substringAfterLast('@')))
     val shown = facts
     when {
         shown == null -> {

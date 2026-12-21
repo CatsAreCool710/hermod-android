@@ -286,7 +286,7 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
     KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.qr_scan), onClick = scan)
     parsedInvite?.domain?.let { Text(stringResource(R.string.signup_invite_for, it)) }
     // What the server says about itself, before signing up there.
-    var aboutServer by rememberSaveable { mutableStateOf<String?>(null) }
+    var aboutServer by remember(address, invite, server) { mutableStateOf<String?>(null) }
     KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.server_info_open), description = stringResource(R.string.server_info_open_about), onClick = {
         aboutServer = serverToAsk(address, parsedInvite?.domain)
         if (aboutServer == null) problem = needsAddress
