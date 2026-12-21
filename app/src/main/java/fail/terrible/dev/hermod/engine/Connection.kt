@@ -1243,7 +1243,7 @@ object Connection {
                 is EngineEvent.Item -> {
                     if (event.live && !event.item.own) {
                         later {
-                            messageCame(s, event.conversation, event.item)
+                            messageCame(from, s, event.conversation, event.item)
                             alert()
                         }
                     }
@@ -1284,18 +1284,26 @@ object Connection {
      * to be read, or, when only the open one is read, it is not open. The phone's settings say
      * where a conversation does not.
      */
-    private fun messageCame(s: ConnectionState, conversation: Target, item: HistoryItem) {
+    private fun messageCame(sessionId: Int, s: ConnectionState, conversation: Target, item: HistoryItem) {
         val said = item.announcement ?: return
         val (muted, readAloud) = s.find(conversation)?.let { it.muted to it.readAloud } ?: (false to null)
         val p = Phone.settings.value
         if (muted || !(readAloud ?: p.readMessages)) return
         if (p.readFrom == ReadFrom.OPEN && conversation != s.open) return
-        say(said, conversation.toJson())
-        // Read aloud, it is read on every device.
-        command("ReadItem", buildJsonObject {
-            put("conversation", target(conversation))
-            put("id", item.id)
-        })
+        val id = item.id
+        say(said, conversation.toJson()) {
+            // A TTS callback can outlive the engine that supplied the item.
+            alertScope.launch {
+                synchronized(this@Connection) {
+                    if (generation == sessionId) {
+                        command("ReadItem", buildJsonObject {
+                            put("conversation", target(conversation))
+                            put("id", id)
+                        })
+                    }
+                }
+            }
+        }
     }
 
     /** Whether nothing waits any more, read or heard here or on another device. */
@@ -1328,11 +1336,11 @@ object Connection {
     private var speaker: TtsSpeaker? = null
 
     /** Said by the screen reader, or by text-to-speech when chosen and it can speak. */
-    private fun say(text: String, from: String? = null) {
+    private fun say(text: String, from: String? = null, done: (() -> Unit)? = null) {
         val c = appContext ?: return
         if (Phone.settings.value.speakWith == SpeakWith.TTS) {
             val tts = synchronized(this) { speaker ?: TtsSpeaker(c).also { speaker = it } }
-            if (tts.speak(text, from)) return
+            if (tts.speak(text, from, done)) return
         }
         c.tellScreenReader(text)
     }

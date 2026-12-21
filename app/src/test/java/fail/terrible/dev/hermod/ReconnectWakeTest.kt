@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.hermod
 
+import fail.terrible.dev.hermod.access.SpokenLines
 import fail.terrible.dev.hermod.audio.HeadsetHold
 import fail.terrible.dev.hermod.audio.lostMicrophone
 import fail.terrible.dev.hermod.engine.ConnectionState.Phase
@@ -107,5 +108,29 @@ class ReconnectWakeTest {
         wake.phase(Phase.SECOND_FACTOR)
         wake.end()
         assertEquals(emptyList<String>(), log)
+    }
+}
+
+class SpokenLinesTest {
+    @Test
+    fun onlyTheCompletedLineCountsAfterAnInterruptionOrAFlush() {
+        val read = mutableListOf<Int>()
+        val lines = SpokenLines()
+        lines.add("one") { read += 1 }
+        lines.add("two") { read += 2 }
+        lines.clear()
+        lines.add("three") { read += 3 }
+        lines.finish("one", true)
+        lines.finish("two", false)
+        lines.finish("three", false)
+        lines.finish("three", true)
+        lines.add("four") { read += 4 }
+        lines.finish(null, true)
+        assertEquals(emptyList<Int>(), read)
+        assertEquals(1, lines.size)
+        lines.finish("four", true)
+        lines.finish("four", true)
+        assertEquals(listOf(4), read)
+        assertEquals(0, lines.size)
     }
 }

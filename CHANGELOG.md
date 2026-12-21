@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Keep messages unread when speech is disabled, interrupted or unable to confirm that a line finished.
+
 - End a waiting or live turn on loss of the headset microphone. A disconnected headset no longer leaves the talk key held.
 
 - Open the microphone at the press. Send only sound from the grant to release and finish delayed microphone buffers before ending a turn.

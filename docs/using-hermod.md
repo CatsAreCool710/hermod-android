@@ -528,8 +528,10 @@ in **Settings** > **Input** and **Output**.
 ### Read and heard on all your devices
 
 What you read or hear on one device is read or heard on all of them. A
-message read aloud, or shown in the conversation open on screen, is
-read. A voice message played to within its last second is heard. Your
+message shown in the open conversation counts as read. Text-to-speech
+counts only when it finishes the message. If the line is interrupted or
+the screen reader cannot confirm delivery, a message in a closed
+conversation stays unread. A voice message played to within its last second is heard. Your
 other devices stop counting it, and say nothing of it when they connect.
 
 When Hermod connects and something new waits that you did not read or

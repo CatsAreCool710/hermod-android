@@ -42,25 +42,29 @@ internal class TtsSpeaker(private val context: Context) {
     private var ready = false
     private var failedAtMs = 0L
     private var lastKey: String? = null
-    private val waiting = ArrayList<String>()
+    private class Line(val text: String, val done: (() -> Unit)?)
+    private val waiting = ArrayList<Line>()
     private val ids = AtomicInteger()
     /** Lines handed to the engine and not yet finished. */
-    private val pending = AtomicInteger()
+    private val pending = SpokenLines()
 
     /**
      * Speaks [text], from the conversation [key]. Returns false when the engine can't be used
      * right now, so the caller can fall back to the screen reader.
      */
     @Synchronized
-    fun speak(text: String, key: String? = null): Boolean {
+    fun speak(text: String, key: String? = null, done: (() -> Unit)? = null): Boolean {
         if (text.isBlank()) return true
         if (failedAtMs != 0L && System.currentTimeMillis() - failedAtMs < RETRY_AFTER_MS) return false
         // A new conversation starts afresh rather than after the old one's backlog.
         val flush = key != null && lastKey != null && key != lastKey
         lastKey = key ?: lastKey
         if (ready) {
-            val cut = if (flush || pending.get() >= MAX_BACKLOG) pending.get() else 0
-            if (say(skippedFirst(cut, text), flush || pending.get() >= MAX_BACKLOG)) return true
+            val queued = pending.size
+            val replace = flush || queued >= MAX_BACKLOG
+            val cut = if (replace) queued else 0
+            if (say(Line(skippedFirst(cut, text), done), replace)) return true
+            pending.clear()
             // The engine refused the line (its service died or restarted): drop it so the next
             // line starts a new one, and let the caller use the screen reader for this one.
             runCatching { tts?.shutdown() }
@@ -71,7 +75,7 @@ internal class TtsSpeaker(private val context: Context) {
         var cut = 0
         if (flush) { cut += waiting.size; waiting.clear() }
         if (waiting.size >= MAX_BACKLOG) { waiting.removeAt(0); cut++ }
-        waiting.add(skippedFirst(cut, text))
+        waiting.add(Line(skippedFirst(cut, text), done))
         if (tts == null) {
             failedAtMs = 0L
             val engine = TextToSpeech(context.applicationContext) { status -> onInit(status) }
@@ -108,9 +112,10 @@ internal class TtsSpeaker(private val context: Context) {
         )
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) { pending.updateAndGet { (it - 1).coerceAtLeast(0) } }
+            override fun onDone(utteranceId: String?) { pending.finish(utteranceId, true) }
+            override fun onStop(utteranceId: String?, interrupted: Boolean) { pending.finish(utteranceId, false) }
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) { pending.updateAndGet { (it - 1).coerceAtLeast(0) } }
+            override fun onError(utteranceId: String?) { pending.finish(utteranceId, false) }
         })
         ready = true
         waiting.forEach { say(it, false) }
@@ -121,18 +126,22 @@ internal class TtsSpeaker(private val context: Context) {
     private fun skippedFirst(cut: Int, text: String): String =
         if (cut <= 0) text else context.getString(R.string.tts_lines_skipped, cut) + " " + text
 
-    /** Hands [text] to the engine; false when it refused it. */
-    private fun say(text: String, flush: Boolean): Boolean {
+    /** Hands [line] to the engine. A refusal drops its receipt. */
+    private fun say(line: Line, flush: Boolean): Boolean {
         val engine = tts ?: return false
-        if (flush) pending.set(0)
+        if (flush) pending.clear()
         val mode = if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-        if (engine.speak(text, mode, null, "line" + ids.incrementAndGet()) != TextToSpeech.SUCCESS) return false
-        pending.incrementAndGet()
-        return true
+        val id = "line" + ids.incrementAndGet()
+        pending.add(id, line.done)
+        val result = runCatching { engine.speak(line.text, mode, null, id) }.getOrNull()
+        if (result == TextToSpeech.SUCCESS) return true
+        pending.finish(id, false)
+        return false
     }
 
     @Synchronized
     fun shutdown() {
+        pending.clear()
         runCatching { tts?.shutdown() }
         tts = null
         ready = false
@@ -144,5 +153,23 @@ internal class TtsSpeaker(private val context: Context) {
         const val MAX_BACKLOG = 50
         /** How long after the engine failed to start before trying it again. */
         const val RETRY_AFTER_MS = 60_000L
+    }
+}
+
+/** A stop, error, flush or shutdown retires an ID before any late callback. */
+internal class SpokenLines {
+    private val lines = mutableMapOf<String, (() -> Unit)?>()
+    val size: Int get() = synchronized(this) { lines.size }
+
+    @Synchronized
+    fun add(id: String, done: (() -> Unit)?) { lines[id] = done }
+
+    @Synchronized
+    fun clear() { lines.clear() }
+
+    fun finish(id: String?, completed: Boolean) {
+        if (id == null) return
+        val done = synchronized(this) { lines.remove(id) }
+        if (completed) done?.invoke()
     }
 }
