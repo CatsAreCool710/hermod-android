@@ -31,6 +31,7 @@ class HeadsetButton(
     context: Context,
     private val mode: () -> HeadsetMode,
     private val press: (down: Boolean) -> Unit,
+    private val cancel: () -> Unit,
 ) {
     private val player = ButtonPlayer()
     private val session = MediaSession.Builder(context, player)
@@ -52,7 +53,7 @@ class HeadsetButton(
         Log.i(TAG, "button ${key.keyCode} ${if (key.action == KeyEvent.ACTION_DOWN) "down" else "up"}")
         when (mode()) {
             HeadsetMode.OFF -> return false
-            HeadsetMode.HOLD -> press(key.action == KeyEvent.ACTION_DOWN)
+            HeadsetMode.HOLD -> if (key.isCanceled) cancel() else press(key.action == KeyEvent.ACTION_DOWN)
             // A press counts once, on its way down; a release with no press before it (a headset
             // that sends only the click) counts too.
             HeadsetMode.TOGGLE -> when (key.action) {

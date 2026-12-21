@@ -58,8 +58,13 @@ It cancels that request. Changes already made to a channel stand.
 
 ## Push to talk
 
-- **Talk button**: **Hold to talk** (to start with), where a double tap locks talking on
-  until the next press; or **Press to start and stop**.
+- **Talk button** lets you **Hold to talk** (the default) or **Press to
+  start and stop**. While holding a live turn, slide up to lock it.
+- **Push-to-talk lock time** starts off. Choose up to 1,000 milliseconds
+  between presses, in steps of 10. This applies to the talk button, its
+  keyboard keys and a headset in hold mode. When enabled, releasing early
+  after permission keeps the microphone on for the rest of the interval.
+  Press the same button again in time to lock that turn. Press once more to stop.
 - **Headset button**: **Off** (to start with), where the button keeps controlling media;
   **Press to start and stop**, for most Bluetooth headsets; or **Hold to
   talk**, for headsets that send both press and release, as wired ones do.

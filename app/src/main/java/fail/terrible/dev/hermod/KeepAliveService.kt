@@ -16,6 +16,8 @@ import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 import fail.terrible.dev.hermod.settings.EngineAudio
 import kotlinx.coroutines.Job
+import uniffi.hermod_mobile.TalkAction
+import uniffi.hermod_mobile.TalkKey
 import kotlinx.coroutines.delay
 import android.content.pm.ServiceInfo
 import android.net.wifi.WifiManager
@@ -112,7 +114,7 @@ class KeepAliveService : Service() {
                 headsetHold.release()
                 val on = mode != HeadsetMode.OFF
                 headset?.release()
-                headset = if (on) HeadsetButton(this@KeepAliveService, { Phone.settings.value.headset }, ::headsetPress) else null
+                headset = if (on) HeadsetButton(this@KeepAliveService, { Phone.settings.value.headset }, ::headsetPress, headsetHold::release) else null
             }
         }
         // Awake while connecting again, for a while: see [ReconnectWake].
@@ -131,7 +133,10 @@ class KeepAliveService : Service() {
                     }
                     // The microphone type while a turn is on, and all the time voice activity is, so
                     // Android does not feed it silence in the background.
-                    if (!s.talking && s.requestedTalk == null) headsetHold.ended()
+                    if (!s.talking && s.requestedTalk == null) {
+                        clearHeadset()
+                        headsetHold.ended()
+                    }
                     val wanted = shown.talking || shown.requestedTalk != null || shown.vox
                     if (wanted != microphone && !setMicrophone(wanted) && wanted) {
                         // Refused: no silent turn that looks live, and no voice activity that cannot hear.
@@ -204,24 +209,77 @@ class KeepAliveService : Service() {
         screen = receiver
     }
 
-    /**
-     * The headset's button: pressed ([down]) or let go. Holding to talk starts on the press and
-     * stops on the release; pressing to start and stop toggles on each press.
-     */
+    /** Only the button that started a turn can extend it. Route loss always cancels the timer. */
+    private var headsetTimer: Job? = null
+    private var headsetKey: TalkKey? = null
+    private var headsetTarget: fail.terrible.dev.hermod.engine.Target? = null
+    private val headsetHold = HeadsetHold(
+        start = {
+            val s = Connection.state.value
+            headsetTarget = s.held ?: s.selected
+            headsetKey = TalkKey().also { it.down(false, false) }
+            talk()
+        },
+        stop = {
+            clearHeadset()
+            Connection.talkStop()
+        },
+    )
+
+    private fun clearHeadset() {
+        headsetTimer?.cancel()
+        headsetTimer = null
+        headsetKey?.close()
+        headsetKey = null
+        headsetTarget = null
+    }
+
     private fun headsetPress(down: Boolean) {
-        if (Phone.settings.value.headset == HeadsetMode.TOGGLE) {
+        val settings = Phone.settings.value
+        if (settings.headset == HeadsetMode.TOGGLE) {
             if (down) talk()
             return
         }
-        val state = Connection.state.value
-        if (down) {
-            headsetHold.press(state.talking || state.requestedTalk != null)
+        val s = Connection.state.value
+        val key = headsetKey
+        if (key == null) {
+            if (down) {
+                headsetHold.press(s.talking || s.requestedTalk != null)
+                val after = Connection.state.value
+                if (!after.talking && after.requestedTalk == null) {
+                    clearHeadset()
+                    headsetHold.ended()
+                }
+            }
+            return
+        }
+        val live = s.talking && s.talkingTo == headsetTarget
+        val action = if (down) {
+            if (headsetTimer == null && !key.locked()) return
+            if (!live || (s.held ?: s.selected) != headsetTarget) {
+                headsetHold.release()
+                return
+            }
+            key.down(false, true)
         } else {
-            headsetHold.release()
+            key.up(false, live, settings.talkLockMs.toUShort())
+        }
+        when (action) {
+            TalkAction.LOCK -> {
+                headsetTimer?.cancel()
+                headsetTimer = null
+                Connection.announceTalkLock()
+            }
+            TalkAction.WAIT -> {
+                headsetTimer = scope.launch {
+                    delay(key.waitMs().toLong())
+                    if (headsetKey === key && key.waitOver() == TalkAction.STOP) headsetHold.release()
+                }
+            }
+            TalkAction.STOP -> headsetHold.release()
+            else -> Unit
         }
     }
-
-    private val headsetHold = HeadsetHold(start = ::talk, stop = Connection::talkStop)
 
     /**
      * The notification's Reply: the text typed goes to the conversation the notification named.

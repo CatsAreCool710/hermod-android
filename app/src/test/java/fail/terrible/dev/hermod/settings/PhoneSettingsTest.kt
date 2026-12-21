@@ -20,6 +20,17 @@ class PhoneSettingsTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
 
     @Test
+    fun talkLockStartsOffAndOnlyValidIntervalsSurviveReload() {
+        assertEquals(0, PhoneSettings().talkLockMs)
+        for (ms in listOf(200, 450, 1000, -1, 1001, 0)) {
+            Phone.update(ctx) { it.copy(talkLockMs = ms) }
+            Phone.forget()
+            Phone.load(ctx)
+            assertEquals(if (ms in 0..1000) ms else 0, Phone.settings.value.talkLockMs)
+        }
+    }
+
+    @Test
     fun settingsAreKeptInOneStoreAndReadBack() {
         Phone.forget()
         Phone.update(ctx) { it.copy(startAfterRestart = false, throughDnd = ThroughDnd.ALARM, voiceOutput = VoiceOutput.EARPIECE) }

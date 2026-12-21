@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Slide up to lock a live turn or use the TalkBack action. Hermod confirms the lock aloud. Double-tap locking starts off and has an adjustable time for the talk button, keyboard and headset in hold mode.
+
 - Check the native bindings in release APKs on all three architectures and test an offline round trip on x86_64. Share engine compilation between CI checks.
 
 - Use the same channel names and actions as the other apps. Connection and Setup both call the setting Wake with push.
@@ -80,7 +82,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - Server settings: Hours between fresh keys in conversations where something was said, and Days before a device that stayed away is removed from conversations, for a server's Owners.
 - When someone is taken out of a channel, the app says why when the removal shows it: "Sam's guest pass for Den ended.", "Sam was kicked from Den by Kim.", or "Sam's account was closed by example.org." When two of a channel's staff change the same setting at once, the second hears "Someone else changed the talk time limit of Den to 60 seconds. Yours was not saved."
 
-- Push-to-talk in channels and with contacts, end-to-end encrypted: hold the talk button, or double tap it to keep talking, with talk tones that say when the channel is yours.
+- Push-to-talk in channels and with contacts, end-to-end encrypted: hold the talk button or slide up to keep talking, with talk tones that say when the channel is yours.
 - Press to start and stop, in Settings > Push to talk, for the talk button and for a headset's button.
 - Voice activity, off by default: talking starts when the microphone hears you and stops when you go quiet, with a choice of sensitivity and how long a silence ends it.
 - Logging in with a password, a login link or its QR code, or through your server's web page with Log in with your browser, where passkeys, password managers and two-step verification work. Stay logged in is on by default.

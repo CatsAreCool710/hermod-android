@@ -256,6 +256,23 @@ private fun TalkingPage() {
         s.headset,
         { v -> Phone.update(ctx) { it.copy(headset = v) } },
     )
+    val label = stringResource(R.string.settings_talk_lock)
+    val value = if (s.talkLockMs == 0) stringResource(R.string.settings_talk_lock_off)
+        else stringResource(R.string.settings_talk_lock_ms, s.talkLockMs)
+    Text(stringResource(R.string.settings_talk_lock_value, label, value))
+    KitSlider(
+        value = s.talkLockMs.toFloat(),
+        onValueChange = { v ->
+            val ms = (v / 10f).roundToInt() * 10
+            if (ms != s.talkLockMs) Phone.update(ctx) { it.copy(talkLockMs = ms) }
+        },
+        range = 0f..1000f,
+        name = label,
+        spoken = value,
+        steps = 99,
+        disabledReason = if (s.pressToStart && s.headset != HeadsetMode.HOLD) stringResource(R.string.settings_talk_lock_hold) else null,
+    )
+    Text(stringResource(R.string.settings_talk_lock_about))
 }
 
 @Composable

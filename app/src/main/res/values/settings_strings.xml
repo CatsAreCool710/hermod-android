@@ -10,7 +10,7 @@
 
     <string name="settings_talk_button">Talk button</string>
     <string name="settings_hold_to_talk">Hold to talk</string>
-    <string name="settings_hold_to_talk_about">Release to stop. Double-tap to lock talking on until the next press.</string>
+    <string name="settings_hold_to_talk_about">Release to stop. Slide up while talking to lock the turn. Press again to stop.</string>
     <string name="settings_press_to_start">Press to start and stop</string>
     <string name="settings_press_to_start_about">Press once to start talking, and again to stop.</string>
     <string name="settings_headset_button">Headset button</string>
@@ -159,4 +159,10 @@
     <string name="settings_sounds_messages">Message and invite sounds</string>
     <string name="settings_sounds_on_count">Sounds: %1$d of %2$d on</string>
     <string name="settings_vibrations_on_count">vibrations: %1$d of %2$d on</string>
+    <string name="settings_talk_lock">Push-to-talk lock time</string>
+    <string name="settings_talk_lock_off">Off</string>
+    <string name="settings_talk_lock_ms">%1$d milliseconds</string>
+    <string name="settings_talk_lock_value">%1$s, %2$s</string>
+    <string name="settings_talk_lock_hold">Choose Hold to talk for the talk button or headset.</string>
+    <string name="settings_talk_lock_about">Time between two presses of the same button. Once you have permission to talk, releasing early keeps the microphone on until that time runs out. Press again within that time to keep talking. Sliding up works even when the timer is off.</string>
 </resources>

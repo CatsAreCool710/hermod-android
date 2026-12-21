@@ -275,4 +275,8 @@
     <string name="item_delete_everyone_title">Delete for everyone?</string>
     <string name="item_delete_everyone_ask">The server deletes it, and others\' devices stop showing it.</string>
     <string name="item_delete_everyone_confirm">Delete for everyone</string>
+    <string name="talk_lock_action">Lock talking</string>
+    <string name="talk_lock_confirm">Talk lock on. Press again to stop.</string>
+    <string name="talk_locked_to">Talking to %1$s, locked. Press to stop.</string>
+    <string name="talk_slide">Talking to %1$s. Slide up to lock.</string>
 </resources>

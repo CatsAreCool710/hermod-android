@@ -25,6 +25,25 @@ class ServerInfoTest {
     }
 
     @Test
+    fun slideUpLocksOnlyOnAFreshCrossingDuringALivePress() {
+        val hold = TouchHold()
+        fun slide(x: Float, up: Float, live: Boolean = true) = hold.slide(x, up, 40f, live)
+        assertEquals(false, slide(0f, 44f))
+        hold.begin()
+        assertEquals(false, slide(0f, -50f))
+        assertEquals(false, slide(0f, 39f))
+        assertEquals(false, slide(-60f, 45f))
+        assertEquals(false, slide(0f, 45f, false))
+        assertEquals(false, slide(0f, 46f))
+        assertEquals(false, slide(0f, 10f))
+        assertEquals(true, slide(0f, 40f))
+        assertEquals(false, slide(0f, 80f))
+        assertEquals(true, hold.finish())
+        assertEquals(false, hold.finish())
+        assertEquals(false, slide(0f, 50f))
+    }
+
+    @Test
     fun onePhysicalPressHasOneReleaseEvenAcrossFocusLoss() {
         val key = HardwareTalk()
         assertEquals(4, talkKeys.size)

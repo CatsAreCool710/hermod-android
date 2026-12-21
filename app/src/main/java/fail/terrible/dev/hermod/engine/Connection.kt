@@ -367,6 +367,11 @@ object Connection {
     fun signUp(context: Context, address: String, server: String, password: String, invite: String?, note: String) =
         start(context, address, server, LoginSecret.Signup(password, invite?.trim()?.ifEmpty { null }, note.trim()), stayLoggedIn = true, keepTrying = false)
 
+    /** Confirm a lock through the same speech output as the other talk announcements. */
+    fun announceTalkLock() {
+        appContext?.let { say(it.getString(R.string.talk_lock_confirm)) }
+    }
+
     /** A problem the app itself found, shown and said as the engine's warnings are. */
     fun warn(text: String) {
         mutableState.update { it.copy(warning = text) }

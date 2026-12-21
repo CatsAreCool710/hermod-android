@@ -53,6 +53,8 @@ data class PhoneSettings(
     val voiceOutput: fail.terrible.dev.hermod.audio.VoiceOutput = fail.terrible.dev.hermod.audio.VoiceOutput.SPEAKER,
     /** The talk button on screen: hold to talk, or press to start and press again to stop. */
     val pressToStart: Boolean = false,
+    /** Maximum milliseconds between hold-to-talk presses. Zero disables double-tap locking. */
+    val talkLockMs: Int = 0,
     val headset: HeadsetMode = HeadsetMode.OFF,
     val noise: NoiseChoice = NoiseChoice.NONE,
     /** The voice call preset's echo canceller and automatic gain, through android.media.audiofx. */
@@ -118,17 +120,19 @@ object Phone {
         mutable.value = PhoneSettings()
     }
 
+    private fun PhoneSettings.checked() = if (talkLockMs in 0..1000) this else copy(talkLockMs = 0)
+
     /** Reads them once; later calls do nothing. */
     fun load(context: Context) {
         if (loaded) return
         loaded = true
         val text = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
-        text?.let { runCatching { json.decodeFromString<PhoneSettings>(it) }.onSuccess { s -> mutable.value = s } }
+        text?.let { runCatching { json.decodeFromString<PhoneSettings>(it) }.onSuccess { s -> mutable.value = s.checked() } }
     }
 
     fun update(context: Context, change: (PhoneSettings) -> PhoneSettings) {
         load(context)
-        val next = change(mutable.value)
+        val next = change(mutable.value).checked()
         mutable.value = next
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, json.encodeToString(next)).apply()
     }

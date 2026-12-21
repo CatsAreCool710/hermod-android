@@ -244,8 +244,18 @@ during one press do not count as a double tap.
 
 The talk button is read as **Talk to** and the conversation's name, and
 as **Talking to** while you talk. By default you hold it to talk and
-release to stop. Once the microphone is live, a quick double tap keeps
-it on until your next press. If Hermod is checking who joined or a
+release to stop. After the talk-permit tone, slide your finger up on the
+button to keep talking when you lift it. TalkBack also offers **Lock talking**
+during a live turn. Hermod says "Talk lock on. Press again to stop."
+through the selected speech output. Press the button to stop.
+
+**Settings** > **Push to talk** > **Push-to-talk lock time** also lets
+you lock by pressing twice. This starts off. At 200 milliseconds, for
+example, press again within 200 milliseconds of the first press while
+the turn is live. This keeps that one turn going. Releasing before
+permission always cancels. Sliding up works even with the timer off.
+
+If Hermod is checking who joined or a
 removal is waiting, the button says you are waiting. Release it to
 cancel immediately, even on a headset. With one-press talking, press
 again to cancel. The accessibility actions and the notification also
