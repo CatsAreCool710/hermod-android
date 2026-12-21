@@ -120,6 +120,7 @@ class MainActivity : ComponentActivity() {
         val state by Connection.state.collectAsStateWithLifecycle()
         val phone by Phone.settings.collectAsState()
         var settings by rememberSaveable { mutableStateOf(false) }
+        var account by rememberSaveable { mutableStateOf(false) }
         var admin by rememberSaveable { mutableStateOf(false) }
         var adminStart by rememberSaveable { mutableStateOf<AdminPage?>(null) }
         var about by rememberSaveable { mutableStateOf(false) }
@@ -135,7 +136,8 @@ class MainActivity : ComponentActivity() {
             }
         }
         val menu = MainMenu(
-            settings = { settings = true },
+            settings = { account = false; settings = true },
+            account = { account = true; settings = true },
             admin = { adminStart = it; admin = true },
             about = { about = true },
             exit = { Connection.exit(this); finishAndRemoveTask() },
@@ -187,7 +189,7 @@ class MainActivity : ComponentActivity() {
         if (loggedIn) fail.terrible.dev.hermod.ui.MailNotices(state.mail)
         when {
             about -> AboutScreen(onBack = { about = false })
-            settings && loggedIn -> SettingsScreen(state, onBack = { settings = false })
+            settings && loggedIn -> SettingsScreen(state, account = account, onBack = { settings = false })
             admin && loggedIn -> AdminScreen(state, adminStart, onBack = { admin = false })
             state.linkCode != null -> LinkScreen(state.linkCode!!)
             state.phase == ConnectionState.Phase.CONNECTED || state.phase == ConnectionState.Phase.RECONNECTING ->

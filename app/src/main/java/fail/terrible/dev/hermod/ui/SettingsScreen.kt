@@ -118,7 +118,7 @@ enum class SettingsPage(
     INPUT(R.string.settings_input, summary = R.string.settings_input_summary, icon = Icons.Filled.Mic),
     OUTPUT(R.string.settings_output, summary = R.string.settings_output_summary, icon = Icons.Filled.Headphones),
     SOUNDS(R.string.settings_sounds, summary = R.string.settings_sounds_summary, icon = Icons.AutoMirrored.Filled.VolumeUp),
-    PRIVACY(R.string.settings_privacy, summary = R.string.settings_privacy_summary, icon = Icons.Filled.PrivacyTip),
+    PRIVACY(R.string.settings_privacy, ACCOUNT, summary = R.string.settings_privacy_summary, icon = Icons.Filled.PrivacyTip),
     NOTIFICATIONS(R.string.settings_notifications, summary = R.string.settings_notifications_summary, icon = Icons.Filled.Notifications),
     CONNECTION(R.string.settings_connection, summary = R.string.settings_connection_summary, icon = Icons.Filled.Wifi),
     HISTORY(R.string.settings_history, summary = R.string.settings_history_summary, icon = Icons.Filled.History),
@@ -129,13 +129,20 @@ enum class SettingsPage(
     ACCOUNT_HISTORY(R.string.account_history, ACCOUNT, summary = R.string.account_history_summary, icon = Icons.Filled.CloudQueue),
     ACCOUNT_SECURITY(R.string.account_security, ACCOUNT, icon = Icons.Filled.Lock),
     ACCOUNT_DEVICES(R.string.account_devices, ACCOUNT, icon = Icons.Filled.Devices),
-    ACCOUNT_INVITES(R.string.account_invites, ACCOUNT, icon = Icons.Filled.PersonAdd),
+    ACCOUNT_INVITES(R.string.account_contacts, ACCOUNT, icon = Icons.Filled.PersonAdd),
+    ACCOUNT_REPORTS(R.string.privacy_reports, ACCOUNT),
+    ACCOUNT_DELETE(R.string.account_delete, ACCOUNT),
     // Each kind of sound has a page of its own, opened from Sounds, so no page is too long to go through.
     SOUNDS_TALKING(R.string.settings_sounds_talking, SOUNDS),
     SOUNDS_CONNECTION(R.string.settings_sounds_connection, SOUNDS),
     SOUNDS_MESSAGES(R.string.settings_sounds_messages, SOUNDS),
     // The setup's checklist, opened from Connection: what Hermod is allowed, and what is missing.
     CONNECTION_SETUP(R.string.setup_checklist, CONNECTION, icon = Icons.Filled.Checklist),
+}
+
+internal fun openPage(pages: List<SettingsPage>, next: SettingsPage): List<SettingsPage> {
+    val previous = pages.indexOf(next)
+    return if (previous == -1) pages + next else pages.take(previous + 1)
 }
 
 /** A page's row in the list above it: its icon, name and what it holds. Focused on coming back. */
@@ -155,10 +162,12 @@ internal fun PageRow(page: SettingsPage, open: (SettingsPage) -> Unit) {
  * list. Each row is one focus stop, with real switch and choice semantics, from the kit.
  */
 @Composable
-fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
+fun SettingsScreen(state: ConnectionState, account: Boolean = false, onBack: () -> Unit) {
     // The pages opened, in order, by their names: Back goes to the one before, so a door to a page
     // elsewhere (Output's to Account > Listening) comes back to where it was opened.
-    var trail by rememberSaveable { mutableStateOf("") }
+    var trail by rememberSaveable(account) {
+        mutableStateOf(if (account) SettingsPage.ACCOUNT.name else "")
+    }
     val pages = trail.split(',').filter { it.isNotEmpty() }.mapNotNull { n -> SettingsPage.entries.firstOrNull { it.name == n } }
     val page = pages.lastOrNull()
     // The page just left, whose button on the page above takes the focus, so going back doesn't
@@ -166,9 +175,12 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
     var cameFrom by remember { mutableStateOf<SettingsPage?>(null) }
     val back = {
         val from = page
-        if (from != null) { cameFrom = from; trail = pages.dropLast(1).joinToString(",") { it.name } } else onBack()
+        if (from != null && (!account || pages.size > 1)) { cameFrom = from; trail = pages.dropLast(1).joinToString(",") { it.name } } else onBack()
     }
-    val open = { p: SettingsPage -> cameFrom = null; trail = (pages + p).joinToString(",") { it.name } }
+    val open = { p: SettingsPage ->
+        cameFrom = if (p in pages) page else null
+        trail = openPage(pages, p).joinToString(",") { it.name }
+    }
     LaunchedEffect(Unit) { EngineAudio.load() }
     val shown = page
     PagedScreen(stringResource(shown?.title ?: R.string.settings_title), shown, back) {
@@ -182,6 +194,8 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                 SettingsPage.ACCOUNT_SECURITY -> SecurityPage(state)
                 SettingsPage.ACCOUNT_DEVICES -> DevicesPage(state)
                 SettingsPage.ACCOUNT_INVITES -> InvitesPage(state)
+                SettingsPage.ACCOUNT_REPORTS -> AccountReportsPage(state)
+                SettingsPage.ACCOUNT_DELETE -> DeletePage(state)
                 SettingsPage.TALKING -> TalkingPage()
                 SettingsPage.INPUT -> InputPage()
                 SettingsPage.OUTPUT -> OutputPage(open)

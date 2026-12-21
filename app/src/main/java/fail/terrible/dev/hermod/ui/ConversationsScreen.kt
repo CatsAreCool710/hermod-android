@@ -18,6 +18,8 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.AccountCircle
+import fail.terrible.dev.hermod.ui.kit.TopAction
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Campaign
@@ -220,6 +222,8 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                 modifier = Modifier.semantics { traversalIndex = -2f },
                 title = { Text(state.address) },
                 actions = {
+                    TopAction(stringResource(R.string.settings_account), Icons.Filled.AccountCircle, menu.account)
+                    TopAction(stringResource(R.string.settings_title), Icons.Filled.Settings, menu.settings)
                     if (sorts) {
                         IconButton(onClick = { sortOpen = true }, modifier = Modifier.focusHighlight()) {
                             Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = sortAndShowName(state, show))
@@ -425,7 +429,7 @@ private fun menuLabel(item: MenuItem, state: ConnectionState): Pair<String, Imag
 }
 
 /** What the lists' menu opens beyond its own dialogs: the other screens, and leaving. */
-class MainMenu(val settings: () -> Unit, val admin: (AdminPage?) -> Unit, val about: () -> Unit, val exit: () -> Unit)
+class MainMenu(val settings: () -> Unit, val account: () -> Unit, val admin: (AdminPage?) -> Unit, val about: () -> Unit, val exit: () -> Unit)
 
 /** A row of either list, as shown and read. */
 private data class Row(

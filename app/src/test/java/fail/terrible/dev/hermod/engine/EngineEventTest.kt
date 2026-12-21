@@ -10,6 +10,36 @@ import org.junit.Test
 /** The engine's events, as hermod-core writes them for the control socket. */
 class EngineEventTest {
     @Test
+    fun resendKeepsOnlyTheAddressInTheOpenForm() {
+        val draft = fail.terrible.dev.hermod.ui.EmailEdit("kim@example.org").enteredCode("1")
+        assertTrue(!draft.complete)
+        val next = draft.withoutCode()
+        assertTrue(next.address == draft.address && next.code.isEmpty())
+        assertEquals("EmailEdit", next.toString())
+        val waiting = MailState(requestingCode = true).receive(MailReply("change_code"))
+        assertTrue(waiting.changing)
+        assertTrue(!waiting.cancelChange().changing)
+        val done = waiting.receive(MailReply("changed", verified = 123L))
+        assertTrue(!done.changing && done.completed > waiting.completed)
+        assertEquals(123L, done.status.verified)
+    }
+
+    @Test
+    fun onlyPendingDeletionCanBeCanceled() {
+        val reset = MailPending("reset", "one")
+        val closure = MailPending("closure", "two")
+        val account = MailState(status = MailStatus(pending = listOf(reset, closure)))
+        assertEquals(closure, account.closure)
+        assertEquals(null, account.receive(MailReply("status",status = MailStatus(pending = listOf(reset)))).closure)
+    }
+
+    @Test
+    fun aLateCodeCannotReopenACanceledEmailForm() {
+        val closed = MailState()
+        assertEquals(closed, closed.receive(MailReply("change_code")))
+    }
+
+    @Test
     fun rulesAndCodePromptsPreserveTheirLabels() {
         val rules = EngineEvent.parse("""{"EmailPrompt":{"Rules":"Be kind."}}""") as EngineEvent.MailPrompt
         assertEquals("Be kind.", rules.detail)

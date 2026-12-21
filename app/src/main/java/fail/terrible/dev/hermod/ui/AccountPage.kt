@@ -21,8 +21,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.Logout
-import android.content.Intent
-import android.net.Uri
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
@@ -36,7 +34,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import fail.terrible.dev.hermod.R
@@ -51,15 +48,14 @@ import fail.terrible.dev.hermod.ui.kit.FieldKind
 import fail.terrible.dev.hermod.ui.kit.KitField
 import fail.terrible.dev.hermod.ui.kit.KitNumberField
 
-/**
- * The account, as pages of its own: your name and status; your password, recovery key
- * and the account's web page; the devices that stay logged in, and linking a new one; and the
- * invitations to the server you made. Logging out is here too.
- */
+internal val accountPages = listOf(
+    SettingsPage.ACCOUNT_PROFILE, SettingsPage.ACCOUNT_SECURITY, SettingsPage.ACCOUNT_DEVICES,
+    SettingsPage.ACCOUNT_LISTENING, SettingsPage.ACCOUNT_INVITES, SettingsPage.ACCOUNT_HISTORY,
+    SettingsPage.PRIVACY, SettingsPage.ACCOUNT_REPORTS, SettingsPage.ACCOUNT_DELETE,
+)
+
 @Composable
 fun AccountPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
-    val ctx = LocalContext.current
-    val uri = LocalUriHandler.current
     Text(state.address)
     state.serverName?.let { Text(stringResource(R.string.account_server_name, it)) }
     var aboutServer by rememberSaveable { mutableStateOf(false) }
@@ -68,17 +64,7 @@ fun AccountPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
     } else {
         KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.server_info_open), description = stringResource(R.string.server_info_account_about), onClick = { aboutServer = true })
     }
-    for (p in listOf(
-        SettingsPage.ACCOUNT_PROFILE, SettingsPage.ACCOUNT_LISTENING, SettingsPage.ACCOUNT_HISTORY,
-        SettingsPage.ACCOUNT_SECURITY, SettingsPage.ACCOUNT_DEVICES, SettingsPage.ACCOUNT_INVITES,
-    )) {
-        PageRow(p, open)
-    }
-    state.webPage("/account")?.let { url ->
-        KitButton(icon = Icons.Filled.OpenInBrowser, label = stringResource(R.string.account_web), onClick = {
-            runCatching { uri.openUri(url) }
-        })
-    }
+    accountPages.forEach { PageRow(it, open) }
     Heading(stringResource(R.string.menu_log_out))
     AskFirstButton(
         icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.menu_log_out),
@@ -108,14 +94,51 @@ fun SecurityPage(state: ConnectionState) {
     // Never saved: kept only while typed, and cleared once sent.
     var current by remember { mutableStateOf("") }
     var new by remember { mutableStateOf("") }
+    var again by remember { mutableStateOf("") }
+    Text(stringResource(R.string.account_password_effect))
     KitField(value = current, onValueChange = { current = it }, label = stringResource(R.string.account_password_current), kind = FieldKind.PASSWORD)
     KitField(value = new, onValueChange = { new = it }, label = stringResource(R.string.account_password_new), kind = FieldKind.PASSWORD)
+    val mismatch = again.isNotEmpty() && new != again
+    KitField(
+        value = again, onValueChange = { again = it }, label = stringResource(R.string.account_password_again),
+        kind = FieldKind.PASSWORD, required = true,
+        error = if (mismatch) stringResource(R.string.account_password_mismatch) else null,
+    )
     KitButton(
         icon = Icons.Filled.Password, label = stringResource(R.string.account_password_change),
-        enabled = current.isNotEmpty() && new.isNotEmpty(),
-        onClick = { Connection.changePassword(current, new); current = ""; new = "" },
+        enabled = current.isNotEmpty() && new.isNotEmpty() && new == again,
+        onClick = { Connection.changePassword(current, new); current = ""; new = ""; again = "" },
     )
+    val uri = LocalUriHandler.current
+    state.webPage("/account")?.let { url ->
+        KitButton(icon = Icons.Filled.OpenInBrowser, label = stringResource(R.string.account_web), onClick = {
+            runCatching { uri.openUri(url) }
+        })
+    }
+}
 
+@Composable
+fun DeletePage(state: ConnectionState) {
+    LaunchedEffect(Unit) { Connection.mail("status") }
+    Heading(stringResource(R.string.review_account_title))
+    Text(stringResource(R.string.review_account_about))
+    KitButton(
+        icon = Icons.Filled.Delete, label = stringResource(R.string.review_deletion),
+        onClick = { Connection.reviewDeletion() },
+    )
+    state.mail.closure?.let { pending ->
+        KitButton(
+            icon = Icons.Filled.Close, label = stringResource(R.string.cancel_deletion),
+            onClick = { stopRequest(pending) },
+        )
+    }
+}
+
+/** The devices that stay logged in, and linking a new one by its code, typed or scanned. */
+@Composable
+fun DevicesPage(state: ConnectionState) {
+    LaunchedEffect(Unit) { Connection.listDevices() }
+    DevicesList(state.devices)
     Heading(stringResource(R.string.account_recovery))
     AskFirstButton(
         icon = Icons.Filled.Key, label = stringResource(R.string.account_new_recovery),
@@ -123,16 +146,6 @@ fun SecurityPage(state: ConnectionState) {
         confirmLabel = stringResource(R.string.account_new_recovery_confirm),
         destructive = false,
         onConfirm = { Connection.setUpRecovery() },
-    )
-    Heading(stringResource(R.string.review_account_title))
-    Text(stringResource(R.string.review_account_about))
-    KitButton(
-        icon = Icons.Filled.Delete, label = stringResource(R.string.review_deletion),
-        onClick = { Connection.reviewDeletion() },
-    )
-    KitButton(
-        icon = Icons.Filled.Close, label = stringResource(R.string.cancel_deletion),
-        onClick = { Connection.cancelDeletion() },
     )
     state.recoveryWords?.let { words ->
         // Shown once, to write down: never copied, never logged, gone when closed.
@@ -142,12 +155,6 @@ fun SecurityPage(state: ConnectionState) {
             Text(words)
         }
     }
-}
-
-/** The devices that stay logged in, and linking a new one by its code, typed or scanned. */
-@Composable
-fun DevicesPage(state: ConnectionState) {
-    DevicesList(state.devices)
     Heading(stringResource(R.string.account_link))
     // Not saved with the screen: the code links a device to the account.
     var code by remember { mutableStateOf("") }
@@ -177,6 +184,8 @@ fun DevicesPage(state: ConnectionState) {
  */
 @Composable
 fun InvitesPage(state: ConnectionState) {
+    ContactSettings(state)
+    Heading(stringResource(R.string.account_invites))
     LaunchedEffect(Unit) { Connection.listInvites() }
     var uses by rememberSaveable { mutableIntStateOf(1) }
     var days by rememberSaveable { mutableIntStateOf(7) }

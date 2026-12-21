@@ -100,7 +100,7 @@
     <string name="status_invisible_about">Shown to contacts as offline. You still hear and can be heard.</string>
     <string name="account_status_message">Status message</string>
     <string name="account_save_status_message">Save status message</string>
-    <string name="account_devices">Devices</string>
+    <string name="account_devices">Devices and keys</string>
     <string name="account_show_devices">Show logged-in devices</string>
     <string name="account_this_device">%1$s, this phone</string>
     <string name="account_device">%1$s, last seen %2$s</string>

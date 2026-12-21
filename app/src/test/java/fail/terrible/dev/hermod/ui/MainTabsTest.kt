@@ -13,6 +13,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MainTabsTest {
+    @Test
+    fun accountPagesShareOneParentAndCrossLinksReturnToTheOpenPage() {
+        assertEquals(9, accountPages.distinct().size)
+        assertEquals(SettingsPage.ACCOUNT_SECURITY, accountPages[1])
+        assertEquals(SettingsPage.ACCOUNT_DELETE, accountPages.last())
+        assertTrue(accountPages.all { it.parent == SettingsPage.ACCOUNT })
+        val start = listOf(SettingsPage.OUTPUT)
+        val linked = openPage(start, SettingsPage.ACCOUNT_LISTENING)
+        assertEquals(start, openPage(linked, SettingsPage.OUTPUT))
+        assertEquals(linked, openPage(linked, SettingsPage.ACCOUNT_LISTENING))
+    }
+
     private val lobby = Channel("lobby")
     private val crew = Channel("crew", private = true)
     private val here = Channel("here", local = true)

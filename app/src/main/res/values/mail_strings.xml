@@ -28,8 +28,8 @@
     <string name="mail_limit">Accounts per address</string>
     <string name="mail_save">Save email settings and rules</string>
     <string name="mail_test">Send a test email</string>
-    <string name="mail_changed">Your email verification changed. Check Account > Security.</string>
+    <string name="mail_changed">Your email verification changed. Check Account, Sign-in and security.</string>
     <string name="mail_verified_request">%1$s, email verified</string>
     <string name="mail_remove_question">Remove your verified address? You will need to verify an address again before you can reset your password by email.</string>
     <string name="mail_stop_named">Stop it. %1$s</string>
-</resources>
+    <string name="mail_heading">Email</string>\n    <string name="mail_six_digits">Enter all six digits.</string>\n    <string name="mail_privacy">Hermod does not save your email address. Enter a new address to change it.</string>\n    <string name="mail_cancel_change">Cancel email change</string>\n</resources>

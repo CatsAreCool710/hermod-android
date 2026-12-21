@@ -1,7 +1,8 @@
 # Settings
 
-**Settings**, in **More options** on every tab, has a page for each
-subject.
+Choose **Account** or **Settings** in the top bar of any list.
+**Settings** is also in **More options**. Back retraces your steps.
+A link to a page already open returns there without adding a second copy.
 
 Each setting has one home, where it says whose it is. **Account** holds
 your account's settings, which every device of yours shares; the other
@@ -19,38 +20,41 @@ what your server says about itself, as before you signed up (see
 
 - **Log out**: this phone forgets the login, and you need your password or
   another device to log in again.
-- **Name and status**: your **Display name**, shown to contacts and channel
-  members instead of your address; your **Status**; and a **Status
-  message**.
+- **Profile** holds your display name, status and status message.
+- **Sign-in and security** opens with Email. To change your password,
+  enter the current one and the new one twice. Changing it logs out
+  your other devices and browsers. This page also links to your
+  account in the browser.
+- **Devices and keys** loads the list of devices automatically.
+  Choose **Create new recovery key** to replace the old one. The new key
+  appears only once, so write it down. Choose **Log out** for another
+  device.
+  To link a new device,
+  type the **Code from the new device** here and choose **Link device**.
+  **Log in on another device** gives a one-time login link and QR code,
+  which works once, for a few minutes. Anyone who has it can log in as
+  you, so give it to no one else.
 - **Listening**: for your account, on every device.
   - **Play missed voice from contacts on coming back**: off by default.
     When Hermod connects again, voice messages from contacts that you
     missed play by themselves.
   - **Listening…**: how you listen to your channels; see
     [listening](using-hermod.md#listening).
+- **Contacts and invites** holds contact links and the rule for who can
+  reach you. **Server invites** lets people create an account on your
+  server. **Create invite** sets a limit and **Revoke** ends the invite.
 - **History on the server**: **Keep on the server for**; see
   [history on the server](#history-on-the-server).
-- **Password and recovery key**: **Change password**, and **Create new
-  recovery key**. The old key stops working, and the new one is shown only
-  once, so write it down. It's never copied anywhere.
-- **Devices**: **Show logged-in devices**, each with when it was last seen,
-  and **Log out** for any of them. When a new device asks to be linked,
-  type the **Code from the new device** here and choose **Link device**.
-  **Log in on another device** gives a one-time login link and QR code,
-  which works once, for a few minutes. Anyone who has it can log in as
-  you, so give it to no one else.
-- **Server invites**: invite links that let people create an account on
-  your server, when it asks for one. **Create invite** sets the number of
-  uses and the days it lasts, and gives a link and QR code. **Your
-  invites** lists them, with **Revoke**.
+- **Privacy and blocking** holds read receipts, the local account switch
+  and your block list.
+- **Reports** lists reports you sent and drafts on this phone.
+- **Delete account** starts with a review of the channels you own.
 
 **Review my channels before deleting my account** checks what will
 happen to each channel you own. Finish any required handovers or
 deletions, then review the result before confirming. **Cancel account
-deletion** stops the request. Changes already made to a channel stand.
-
-**Open account page in browser** opens your account on the server's web
-page, for things only it has, such as passkeys and two-step verification.
+deletion** appears only while a deletion requested on the web is pending.
+It cancels that request. Changes already made to a channel stand.
 
 ## Push to talk
 
@@ -154,7 +158,9 @@ page, for things only it has, such as passkeys and two-step verification.
   **Change**, to an Android sound or an audio file, or back to the
   built-in one, and a vibration switch.
 
-## Privacy
+## Privacy and blocking
+
+Open this page from **Account**.
 
 - **Local to this server**: off by default, unless your server starts new
   accounts local. People on other servers cannot find you, add you, invite
@@ -162,17 +168,6 @@ page, for things only it has, such as passkeys and two-step verification.
   other servers can reach. Review the list first. You keep channels you
   own and leave the others in the review. When your server's staff
   set it, the switch cannot be changed, and says so.
-- **Contact requests and channel invites reach you from**: **Anyone**, the
-  default; **People on my server**; or **My contacts**, where channel
-  invites come only from your contacts and contact requests from nobody.
-  Others are dropped, and their senders aren't told.
-- **Reports**:
-  - **Your reports…**: the reports you sent, newest first, each with
-    **Take back** while the Admins haven't resolved it. Hermod asks
-    first.
-  - **Report drafts…**: reports that weren't sent, oldest first, kept on
-    this phone only. **Review and send…** shows one exactly as it goes,
-    and nothing is sent until **Send**. **Delete** asks first.
 - **Blocked people and servers**: contact requests and channel invites
   from these don't reach you, and what people on a blocked server say or
   write in channels isn't played, shown or kept. They aren't told.
@@ -277,8 +272,14 @@ A conversation has its own **Keep on the server for**, in its
 Everything under Vision, Hearing and Interaction is off to start with, and
 **Theme** starts at **System default**.
 
-## Email and account security
+## Email
 
-In **Account > Security** verify a new address before replacing the old one or remove it. Staff see the verification date only. The server keeps a keyed hash. The configured mail relay receives the typed address and a code.
+Open **Account > Sign-in and security**. Email shows the verification
+date or **No verified email address**. Enter a new address and choose
+**Change email address**. Enter the six digits on the same page.
+**Send again** uses the address still in that form. **Verify** finishes
+the change. Canceling, leaving the page or logging out clears the form.
+Hermod keeps a keyed hash. The mail relay receives the address and code.
+**Remove email address** asks for confirmation.
 
-A logged-in phone can stop a password reset or a deletion requested on the web. Closing a notice keeps the request in **Account > Security** until stopped or applied. Only a password reset can be approved early. A web deletion checks the reviewed channel outcomes again when the wait ends. Deleting from the app still requires settling ownership first.
+A logged-in phone can stop a password reset or a deletion requested on the web. Closing a notice keeps the request in **Account > Sign-in and security** until stopped or applied. Only a password reset can be approved early. A web deletion checks the reviewed channel outcomes again when the wait ends. Deleting from the app still requires settling ownership first.

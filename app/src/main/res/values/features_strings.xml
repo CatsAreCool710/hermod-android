@@ -6,12 +6,12 @@
     <string name="account_password_change">Change password</string>
     <string name="account_password_current">Current password</string>
     <string name="account_password_new">New password</string>
-    <string name="account_profile">Name and status</string>
+    <string name="account_profile">Profile</string>
     <string name="account_listening">Listening</string>
     <string name="account_listening_summary">Play missed voice messages, and how you listen to channels</string>
     <string name="account_history">History on the server</string>
     <string name="account_history_summary">Keep on the server for</string>
-    <string name="account_security">Password and recovery key</string>
+    <string name="account_security">Sign-in and security</string>
     <string name="account_web">Open account page in browser</string>
     <string name="add_channel_about">Join a public channel on your server by name. For an invite-only channel, use its link.</string>
     <string name="add_channel_button">Join</string>
@@ -435,7 +435,7 @@
     <string name="login_other_about">A one-time login link and QR code, for a phone or computer to log in to this account without its password.</string>
     <string name="login_other_button">Get a login link</string>
     <string name="login_other_warning">Scan this on the other device. It works once, for %1$d minutes. Anyone who has it can log in as you, so do not share it with anyone else.</string>
-    <string name="settings_account_summary">Name and status, listening, history on the server, password, devices and invites</string>
+    <string name="settings_account_summary">Profile, email and sign-in, devices, listening, contacts, history, privacy, reports and deletion</string>
     <string name="settings_talking_summary">Talk button and headset button</string>
     <string name="settings_sounds_summary">Style, volume, each sound and its vibration</string>
     <string name="settings_notifications_summary">Messages and Do Not Disturb</string>
@@ -713,7 +713,7 @@
     <string name="block_about">Contact requests and channel invites from %1$s stop reaching you. They are not told.</string>
     <string name="block_person">Only %1$s</string>
     <string name="block_server_about">What they say or write in channels is then not played, shown or kept either.</string>
-    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy">Privacy and blocking</string>
     <string name="privacy_local">Local to this server</string>
     <string name="privacy_local_about">People on other servers cannot find you, add you, invite you or reach you, and you cannot add contacts on other servers or use channels other servers reach. You keep channels you own and leave the others in the review. Off to start, unless your server starts new accounts local.</string>
     <string name="privacy_local_locked">Your server\'s staff set this. Only they can change it.</string>
@@ -749,7 +749,7 @@
     <string name="pair_minutes">Lasts, in minutes</string>
     <string name="pair_minutes_about">1 to 1,440. 30 to start.</string>
     <string name="pair_make">Make a pairing ticket</string>
-    <string name="settings_privacy_summary">Who reaches you, blocking, your reports</string>
+    <string name="settings_privacy_summary">Local account, read receipts and blocked people and servers</string>
     <string name="privacy_receipts">Read receipts</string>
     <string name="privacy_receipts_about">With contacts only, on every device you use. When on, your contacts see when you read their messages or hear their voice messages, and you see theirs: your messages end with read, or heard. Both of you must turn it on. Your server sees when you read, in which conversation.</string>
     <string name="privacy_voice_ahead">Download missed voice messages on this phone</string>
@@ -821,4 +821,4 @@
     <string name="staff_account_warning">The warning</string>
     <string name="staff_account_reason_told">The reason, which they are told (optional)</string>
     <string name="staff_account_reason_record">The reason, for the server\'s record; they are not told (optional)</string>
-</resources>
+    <string name="account_contacts">Contacts and invites</string>\n    <string name="account_delete">Delete account</string>\n    <string name="account_password_again">Repeat new password</string>\n    <string name="account_password_mismatch">The new passwords must match.</string>\n    <string name="account_password_effect">Enter your current password and the new password twice. Your other devices and browsers will be logged out.</string>\n</resources>

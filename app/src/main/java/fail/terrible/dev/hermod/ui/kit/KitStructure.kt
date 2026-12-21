@@ -99,6 +99,14 @@ fun MenuButton(
     }
 }
 
+/** A named action in the top bar, reachable without opening the menu. */
+@Composable
+fun TopAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.focusHighlight()) {
+        Icon(icon, contentDescription = label)
+    }
+}
+
 /** The ⋮ button for a thing's actions, named for the thing, read as a menu. */
 @Composable
 fun ActionsMenuButton(description: String, content: @Composable (close: () -> Unit) -> Unit) {

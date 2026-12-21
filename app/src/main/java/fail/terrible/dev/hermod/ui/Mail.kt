@@ -6,6 +6,7 @@ package fail.terrible.dev.hermod.ui
 import android.text.format.DateUtils
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,7 +85,7 @@ private fun requestText(item: MailPending): String {
     return item.at?.let { stringResource(R.string.mail_due, what, date(it)) } ?: what
 }
 
-private fun stopRequest(item: MailPending) {
+internal fun stopRequest(item: MailPending) {
     Connection.mail("stop") { put("kind", item.kind); put("id", item.id) }
 }
 
@@ -113,38 +114,72 @@ fun MailNotices(mail: MailState) {
     }
 }
 
+/** A single form's input, never saved across recreation or navigation. */
+internal class EmailEdit(val address: String = "", val code: String = "") {
+    fun enteredAddress(value: String) = EmailEdit(value)
+    fun enteredCode(value: String) = EmailEdit(address, value)
+    fun withoutCode() = EmailEdit(address)
+    val complete get() = code.length == 6 && code.all { it in '0'..'9' }
+    override fun toString() = "EmailEdit"
+}
+
 @Composable
 fun MailSecurity(mail: MailState) {
     LaunchedEffect(Unit) { Connection.mail("status") }
-    var address by remember { mutableStateOf("") }
-    var code by remember { mutableStateOf("") }
-    Heading(stringResource(R.string.mail_security))
-    for (item in mail.status.pending) {
-        Text(requestText(item))
-        KitButton(label = stringResource(R.string.mail_stop), description = stringResource(R.string.mail_stop_named, requestText(item)), onClick = { stopRequest(item) })
-        if (item.approvable) KitButton(label = stringResource(R.string.mail_approve), onClick = { approveReset(item) })
-    }
+    DisposableEffect(Unit) { onDispose { Connection.cancelEmailChange() } }
+    var edit by remember(mail.completed) { mutableStateOf(EmailEdit()) }
+    val busy = mail.requestingCode || mail.verifying
+    Heading(stringResource(R.string.mail_heading))
     val verified = mail.status.verified
+    Text(if (verified != null) stringResource(R.string.mail_verified, date(verified)) else stringResource(R.string.mail_none))
+    Text(stringResource(R.string.mail_privacy))
     if (verified != null) {
-        Text(stringResource(R.string.mail_verified, date(verified)))
         AskFirstButton(
             label = stringResource(R.string.mail_remove),
             question = stringResource(R.string.mail_remove_question),
             onConfirm = { Connection.mail("remove") },
         )
-    } else Text(stringResource(R.string.mail_none))
-    KitField(value = address, onValueChange = { address = it }, label = stringResource(R.string.mail_address), kind = FieldKind.EMAIL)
-    KitButton(label = stringResource(if (mail.changing) R.string.mail_again else R.string.mail_change),
-        enabled = address.isNotBlank(), onClick = {
-            Connection.mail("change") { put("email", address.trim()) }
-            address = ""
-        })
+    }
+    KitField(
+        value = edit.address, onValueChange = { edit = edit.enteredAddress(it) },
+        label = stringResource(R.string.mail_address), kind = FieldKind.EMAIL,
+        enabled = !busy && !mail.changing, required = true,
+        error = mail.changeError.takeUnless { mail.changing },
+    )
+    KitButton(
+        label = stringResource(if (mail.changing) R.string.mail_again else R.string.mail_change),
+        enabled = !busy && edit.address.isNotBlank(),
+        onClick = {
+            val destination = edit.address.trim()
+            Connection.mail("change") { put("email", destination) }
+            edit = edit.withoutCode()
+        },
+    )
     if (mail.changing) {
-        MailField(stringResource(R.string.mail_code), FieldKind.PLAIN, code) { code = it }
-        KitButton(label = stringResource(R.string.mail_verify), enabled = code.isNotBlank(), onClick = {
-            Connection.mail("verify_change") { put("code", code.trim()) }
-            code = ""
+        val focus = remember { FocusRequester() }
+        KitField(
+            value = edit.code, onValueChange = { edit = edit.enteredCode(it) },
+            label = stringResource(R.string.mail_code), kind = FieldKind.PASSWORD,
+            modifier = Modifier.focusRequester(focus), error = mail.changeError,
+            hint = stringResource(R.string.mail_six_digits), required = true,
+        )
+        LaunchedEffect(focus) { focus.requestFocus() }
+        KitButton(label = stringResource(R.string.mail_verify), enabled = !busy && edit.complete, onClick = {
+            val value = edit.code
+            Connection.mail("verify_change") { put("code", value) }
+            edit = edit.withoutCode()
         })
+    }
+    if (edit.address.isNotEmpty() || busy || mail.changing) {
+        KitButton(label = stringResource(R.string.mail_cancel_change), onClick = {
+            edit = EmailEdit()
+            Connection.cancelEmailChange()
+        })
+    }
+    for (item in mail.status.pending) {
+        Text(requestText(item))
+        KitButton(label = stringResource(R.string.mail_stop), description = stringResource(R.string.mail_stop_named, requestText(item)), onClick = { stopRequest(item) })
+        if (item.approvable) KitButton(label = stringResource(R.string.mail_approve), onClick = { approveReset(item) })
     }
 }
 

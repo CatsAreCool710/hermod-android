@@ -319,8 +319,18 @@ object Connection {
         }
     }
 
+    fun cancelEmailChange() {
+        mutableState.update { it.copy(mail = it.mail.cancelChange()) }
+    }
+
     fun mail(action: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}) {
-        command("Email", buildJsonObject { put("action", action); fields() })
+        if (action == "change" || action == "verify_change") {
+            mutableState.update { s ->
+                s.copy(mail = s.mail.copy(requestingCode = action == "change", verifying = action == "verify_change", changeError = null))
+            }
+        }
+        val sent = command("Email", buildJsonObject { put("action", action); fields() })
+        if (!sent && (action == "change" || action == "verify_change")) cancelEmailChange()
     }
 
     fun logInWithPassword(context: Context, address: String, server: String, password: String, stayLoggedIn: Boolean) =
@@ -1216,6 +1226,7 @@ object Connection {
                 EngineEvent.PasswordChanged -> s.also { later { say(uniffi.hermod_mobile.passwordChangedWords()) } }
                 EngineEvent.Reconnecting -> s.clearStaff().copy(
                     phase = ConnectionState.Phase.RECONNECTING, requestedTalk = null, talking = false, talkingTo = null,
+                    mail = s.mail.cancelChange(),
                 ).also {
                     later { mutableQuestions.value = mutableQuestions.value.filterNot { it is EngineEvent.StaffClosure } }
                 }

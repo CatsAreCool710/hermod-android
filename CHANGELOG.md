@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Open Account and Settings from the top bar. Verify email on the Sign-in and security page and use Send again without retyping the address. Find reports, privacy, recovery and deletion under Account.
+
 - Keep messages unread when speech is disabled, interrupted or unable to confirm that a line finished.
 
 - End a waiting or live turn on loss of the headset microphone. A disconnected headset no longer leaves the talk key held.

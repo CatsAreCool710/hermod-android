@@ -40,14 +40,9 @@ internal fun blockedOf(typed: String): Pair<String?, String?> {
     }
 }
 
-/**
- * Settings > Privacy: whose contact requests and channel invites reach the account, and whom it
- * blocks, people and whole servers, with Unblock. Blocking asks first; nobody is told.
- */
+/** Account-wide privacy and blocking. */
 @Composable
 internal fun PrivacyPage(state: ConnectionState) {
-    // The account's part of this page (it and what follows to Reports, Read receipts included) is
-    // to move under Account > Privacy.
     // Turning it on with channels other servers reach: the engine asks first, naming them.
     SwitchRow(
         label = stringResource(R.string.privacy_local),
@@ -57,16 +52,6 @@ internal fun PrivacyPage(state: ConnectionState) {
         enabled = !state.localLocked,
         disabledReason = stringResource(R.string.privacy_local_locked),
     )
-    ChoiceSetting(
-        stringResource(R.string.privacy_invites_from),
-        listOf(
-            Choice("anyone", stringResource(R.string.privacy_from_anyone), stringResource(R.string.privacy_from_anyone_about)),
-            Choice("server", stringResource(R.string.privacy_from_server), stringResource(R.string.privacy_from_server_about)),
-            Choice("contacts", stringResource(R.string.privacy_from_contacts), stringResource(R.string.privacy_from_contacts_about)),
-        ),
-        state.invitesFrom,
-        { Connection.setInvitesFrom(it) },
-    )
     // The account's, on every device; never announced.
     SwitchRow(
         label = stringResource(R.string.privacy_receipts),
@@ -74,14 +59,6 @@ internal fun PrivacyPage(state: ConnectionState) {
         onCheckedChange = { Connection.setReceipts(it) },
         description = stringResource(R.string.privacy_receipts_about),
     )
-    var reports by rememberSaveable { mutableIntStateOf(0) }
-    Heading(stringResource(R.string.privacy_reports))
-    KitButton(icon = Icons.Filled.Flag, label = stringResource(R.string.menu_sent_reports), onClick = { reports = 1 })
-    KitButton(icon = Icons.Filled.Drafts, label = stringResource(R.string.menu_report_drafts), onClick = { reports = 2 })
-    when (reports) {
-        1 -> SentReportsDialog(state) { reports = 0 }
-        2 -> ReportDraftsDialog(state) { reports = 0 }
-    }
     Heading(stringResource(R.string.privacy_blocked))
     Text(stringResource(R.string.privacy_blocked_about))
     var typed by rememberSaveable { mutableStateOf("") }
@@ -112,5 +89,38 @@ internal fun PrivacyPage(state: ConnectionState) {
         Text(everyone)
         KitButton(icon = Icons.Filled.CheckCircle, label = stringResource(R.string.privacy_unblock),
             description = stringResource(R.string.privacy_unblock_named, everyone), onClick = { Connection.block(null, d, on = false) })
+    }
+}
+
+@Composable
+internal fun AccountReportsPage(state: ConnectionState) {
+    var reports by rememberSaveable { mutableIntStateOf(0) }
+    Heading(stringResource(R.string.privacy_reports))
+    KitButton(icon = Icons.Filled.Flag, label = stringResource(R.string.menu_sent_reports), onClick = { reports = 1 })
+    KitButton(icon = Icons.Filled.Drafts, label = stringResource(R.string.menu_report_drafts), onClick = { reports = 2 })
+    when (reports) {
+        1 -> SentReportsDialog(state) { reports = 0 }
+        2 -> ReportDraftsDialog(state) { reports = 0 }
+    }
+}
+
+@Composable
+internal fun ContactSettings(state: ConnectionState) {
+    ChoiceSetting(
+        stringResource(R.string.privacy_invites_from),
+        listOf(
+            Choice("anyone", stringResource(R.string.privacy_from_anyone), stringResource(R.string.privacy_from_anyone_about)),
+            Choice("server", stringResource(R.string.privacy_from_server), stringResource(R.string.privacy_from_server_about)),
+            Choice("contacts", stringResource(R.string.privacy_from_contacts), stringResource(R.string.privacy_from_contacts_about)),
+        ),
+        state.invitesFrom,
+        { Connection.setInvitesFrom(it) },
+    )
+    var links by rememberSaveable { mutableIntStateOf(0) }
+    KitButton(label = stringResource(R.string.menu_contact_link), onClick = { links = 1 })
+    KitButton(label = stringResource(R.string.menu_contact_links), onClick = { links = 2 })
+    when (links) {
+        1 -> ContactLinkDialog(state) { links = 0 }
+        2 -> ContactLinksDialog(state) { links = 0 }
     }
 }
