@@ -549,8 +549,13 @@ What you read or hear on one device is read or heard on all of them. A
 message shown in the open conversation counts as read. Text-to-speech
 counts only when it finishes the message. If the line is interrupted or
 the screen reader cannot confirm delivery, a message in a closed
-conversation stays unread. A voice message played to within its last second is heard. Your
-other devices stop counting it, and say nothing of it when they connect.
+conversation stays unread.
+
+A voice message is heard when playback finishes or you stop it after
+playing into its last second. Sound waiting for the speakers does not
+count. If playback never starts, the message stays unheard. Your other
+devices stop counting a heard message and say nothing of it when they
+connect.
 
 When Hermod connects and something new waits that you did not read or
 hear elsewhere, it says it once, such as "Caught up: 3 missed voice

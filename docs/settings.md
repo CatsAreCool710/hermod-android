@@ -124,11 +124,15 @@ It cancels that request. Changes already made to a channel stand.
     where everything but your own talk tones is silent while you talk, like
     a radio.
   - **Missed voice messages play at** normal speed or faster, at the same
-    pitch.
+    pitch. Recordings keep quiet speech and pauses at your chosen speed.
   - **Play missed voice messages, for your account**: says whether it is on,
     and opens it in **Settings > Account > Listening**, where it lives.
   - **Hear yourself from other devices**: when off, the phone says that
     you're talking from another device instead.
+
+If a live voice arrives unevenly, Hermod waits a little longer between
+receiving and playing that voice. Other speakers and later turns keep
+their own timing.
 
 ## Sounds and vibration
 
