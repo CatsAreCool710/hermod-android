@@ -4,6 +4,8 @@ set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_OS:-}" == Linux ]]
 apk=$1
 sdk=$ANDROID_HOME
+# The hosted runner keeps the SDK tools out of PATH.
+export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$PATH"
 tools=$(find "$sdk/build-tools" -name d8 | sort -V | tail -1)
 jar=$(find "$sdk/platforms" -name android.jar | sort -V | tail -1)
 work=$(mktemp -d)
