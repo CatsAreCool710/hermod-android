@@ -79,6 +79,9 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
 
+      - name: Check the signed APK's native bindings
+        run: python3 -B scripts/check-release.py app/build/outputs/apk/release/app-release.apk
+
       - name: Check the signing key
         if: env.HERMOD_CERT_SHA256 != ''
         run: |

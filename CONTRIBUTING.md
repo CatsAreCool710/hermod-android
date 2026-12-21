@@ -86,7 +86,17 @@ accessibility kit's rules: a dialog, switch, button or field built outside
 the kit fails them, as does a string nothing uses.
 
 CI runs the same in `.github/workflows/check.yml`, building the engine
-from the `hermod-client` submodule with cargo-ndk.
+from the `hermod-client` submodule with cargo-ndk. One Gradle invocation
+runs the unit tests, lint and both builds so they share native compilation.
+CI compares the generated UniFFI method names with exports in the actual
+release APK on ARM64, 32-bit ARM and x86_64. The signed build repeats this
+check before publication. On a disposable x86_64 emulator a Java probe
+loads the shrunk bindings directly and checks the offline TalkKey start
+and stop actions without installing or starting the app.
+
+Run `python3 -B scripts/test-release.py` for the checker tests. Set
+`ANDROID_HOME` to the SDK and pass an assembled APK to
+`python3 -B scripts/check-release.py` to check it locally.
 
 ## Releases
 

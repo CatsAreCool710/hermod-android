@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Check the native bindings in release APKs on all three architectures and test an offline round trip on x86_64. Share engine compilation between CI checks.
+
 - Use the same channel names and actions as the other apps. Connection and Setup both call the setting Wake with push.
 
 - Select members or contacts for invitations, reports and channel actions. Filter accounts and return from a report to its row in server order. Offer Block on Requests.

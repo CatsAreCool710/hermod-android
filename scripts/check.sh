@@ -6,9 +6,10 @@ set -eu
 cd "$(dirname "$0")/.."
 
 case "$(uname -s)" in
-    MINGW* | MSYS* | CYGWIN*) gradle=./gradlew.bat ;;
-    *) gradle=./gradlew ;;
+    MINGW* | MSYS* | CYGWIN*) gradle=./gradlew.bat; python=python ;;
+    *) gradle=./gradlew; python=python3 ;;
 esac
+"$python" -B scripts/test-release.py
 
 "$gradle" --quiet :app:testDebugUnitTest :app:lintDebug
 scripts/lint-repo.sh
