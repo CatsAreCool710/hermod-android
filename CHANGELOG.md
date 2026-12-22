@@ -14,6 +14,10 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 - Use a name to add or invite someone on your server. TalkBack and the lists omit the local domain in everyday use and keep the full address for verification, blocking and reports.
 
+- Start with the server and use a Custom Tab for login and sign-up. Return to the approved profile, with device codes and forms for servers without web pages still available.
+
+- Share, scan and open HTTPS links. Send a text containing a link to Hermod through Android sharing. Private channels also offer Copy app link.
+
 - Keep Hermod's echo cancellation paired with the current session's audio when other sounds are previewed.
 
 - Keep quiet passages in recordings and use speaker playback to count a message as heard. A delayed live voice no longer makes other speakers or later turns wait longer.

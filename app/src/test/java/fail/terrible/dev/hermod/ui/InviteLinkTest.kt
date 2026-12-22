@@ -11,6 +11,27 @@ import org.junit.Test
 
 class InviteLinkTest {
     @Test
+    fun shareFragmentsNeverTakeThePageHostAsTheAccountServer() {
+        val web = "https://example.net/open#invite?domain=example.org&code=abcdefghijklmnop"
+        assertEquals("example.org", InviteLink.parse(web)!!.domain)
+        assertEquals("abcdefghijklmnop", InviteLink.parse(web)!!.code)
+        assertEquals(web, JoinRules.sharedLink("See <$web>."))
+        assertNull(JoinRules.sharedLink("hermod://login?token=x"))
+        assertNull(JoinRules.sharedLink("https://example.org/open#login?token=x"))
+        assertNull(InviteLink.parse(web.replace("https:", "http:")))
+        assertNull(InviteLink.parse(web.replace("/open#", "/open?code=x#")))
+        assertNull(InviteLink.parse(web + "&code=abcdefghijklmnop"))
+        assertNull(InviteLink.parse(web.replace("invite", "login")))
+        assertFalse(InviteLink.parse(web).toString().contains("abcdefgh"))
+        for (kind in listOf("contact", "channel", "local-channel")) {
+            val link = "https://example.net/open#$kind/example.org/Kim"
+            assertTrue(JoinRules.asksFirst(link))
+            assertEquals(link, JoinRules.sharedLink("See this link: $link"))
+        }
+        assertFalse(JoinRules.asksFirst("https://example.net/open#channelx/example.org/Kim"))
+    }
+
+    @Test
     fun aLinkGivesItsCodeAndServer() {
         val i = InviteLink.parse("hermod://invite?domain=example.org&server=wss%3A%2F%2Fvoice.example.org%2Fws&code=abcdefghijklmnop")!!
         assertEquals("abcdefghijklmnop", i.code)

@@ -87,6 +87,57 @@ class BrowserLoginFlowTest {
     }
 
     @Test
+    fun serverDiscoveryChoosesPagesOrFormsAndUsesTheApprovedName() {
+        val server = BrowserLoginFlow.Server("kim@example.org", "wss://example.org/ws", true)
+        val logins = mutableListOf<String>()
+        lateinit var flow: BrowserLoginFlow
+        var mode = "web"
+        val page = object : BrowserLoginFlow.Code {
+            override val userCode = ""
+            override val page = "https://example.org/oauth/authorize"
+            override val expiresInSeconds = 900L
+            override val approvedAddress = "sam@example.org"
+            override fun receive(uri: String) = uri == "fail.terrible.dev.hermod:/callback"
+            override fun cancel() = Unit
+            override fun finish() {
+                val waiting = flow.step.value as Step.Waiting
+                assertTrue(flow.takePage(waiting))
+                assertTrue(!flow.takePage(waiting))
+                assertTrue(!flow.receive("wrong"))
+                assertTrue(flow.receive("fail.terrible.dev.hermod:/callback"))
+                if (mode == "pending") throw uniffi.hermod_mobile.MobileException.Pending("Waiting for an Admin.")
+                if (mode == "cancel") flow.cancel()
+            }
+        }
+        flow = BrowserLoginFlow(
+            begin = { _, _ -> error("unexpected device grant") },
+            open = { found, create -> assertTrue(create && found.web); page },
+            resolve = {
+                if (mode == "failed") error("Discovery failed.")
+                server.copy(web = mode != "native")
+            },
+            logIn = { _, address, _, _ -> logins += address },
+            work = { it() },
+        )
+        fun start() = flow.startPage("example.org", stay = true, create = true, device = false)
+        start()
+        assertTrue(!flow.receive("fail.terrible.dev.hermod:/callback"))
+        mode = "native"
+        start()
+        assertEquals(Step.Native(server.copy(web = false), true), flow.step.value)
+        mode = "pending"
+        start()
+        assertEquals(Step.Pending("Waiting for an Admin."), flow.step.value)
+        mode = "failed"
+        start()
+        assertEquals(Step.Failed("Discovery failed."), flow.step.value)
+        mode = "cancel"
+        start()
+        assertEquals(Step.Idle, flow.step.value)
+        assertEquals(listOf("sam@example.org"), logins)
+    }
+
+    @Test
     fun codesAreReadACharacterAtATime() {
         assertEquals("B C D F - G H J K", spokenCode("BCDF-GHJK"))
     }

@@ -20,8 +20,12 @@ object InviteLink {
 
     private val CODE = Regex("[A-Za-z0-9_-]{16,64}")
 
-    /** Whether [link] is an invitation link, to open the sign-up with. */
-    fun isLink(link: String): Boolean = link.trim().trim('<', '>').trim().startsWith("hermod://invite", ignoreCase = true)
+    /** Only the fragment names an invitation. The web origin is never contacted. */
+    fun isLink(link: String): Boolean {
+        val value = link.trim().trim('<', '>').trim()
+        return value.startsWith("hermod://invite", ignoreCase = true) ||
+            JoinRules.webFragment(value)?.startsWith("invite?") == true
+    }
 
     /** The invitation in [text], or null when it is neither a code nor an invitation link. */
     fun parse(text: String): Invite? {
@@ -31,17 +35,26 @@ object InviteLink {
             val code = t.filterNot { it.isWhitespace() }
             return if (CODE.matches(code)) Invite(code, null, null) else null
         }
-        val uri = runCatching { URI(t) }.getOrNull() ?: return null
-        if (!uri.host.equals("invite", ignoreCase = true)) return null
-        val query = (uri.rawQuery ?: return null).split('&').mapNotNull { pair ->
-            val i = pair.indexOf('=')
-            if (i <= 0) {
-                null
-            } else {
-                runCatching { pair.substring(0, i) to URLDecoder.decode(pair.substring(i + 1), "UTF-8") }.getOrNull()
-            }
-        }.toMap()
+        val web = JoinRules.webFragment(t)
+        val uri = runCatching { URI(if (web == null) t else "hermod://$web") }.getOrNull() ?: return null
+        if (!uri.host.equals("invite", ignoreCase = true) || uri.rawUserInfo != null ||
+            uri.port != -1 || uri.rawPath.isNotEmpty() || uri.rawFragment != null) return null
+        val query = mutableMapOf<String, String>()
+        for (pair in (uri.rawQuery ?: return null).split('&')) {
+            val key = pair.substringBefore('=')
+            if (key !in setOf("code", "domain", "server") || key in query) return null
+            val value = runCatching { URLDecoder.decode(pair.substringAfter('=', ""), "UTF-8") }.getOrNull() ?: return null
+            if (value.isBlank() || value.any { it.isISOControl() }) return null
+            query[key] = value
+        }
+        val domain = query["domain"] ?: return null
+        if (runCatching { java.net.IDN.toASCII(domain, java.net.IDN.USE_STD3_ASCII_RULES) }.isFailure) return null
+        query["server"]?.let { server ->
+            val address = runCatching { URI(server) }.getOrNull() ?: return null
+            if (address.scheme !in setOf("wss", "ws") || address.host == null || address.rawUserInfo != null ||
+                address.rawFragment != null) return null
+        }
         val code = query["code"]?.takeIf { CODE.matches(it) } ?: return null
-        return Invite(code, query["domain"]?.takeIf { it.isNotBlank() }, query["server"]?.takeIf { it.isNotBlank() })
+        return Invite(code, domain, query["server"])
     }
 }

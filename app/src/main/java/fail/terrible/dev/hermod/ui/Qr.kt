@@ -84,6 +84,7 @@ fun LinkDialog(
     onDismiss: () -> Unit,
     /** Whether Share is offered: for links meant to be given, never for a login. */
     shareable: Boolean = !secret,
+    appLink: String? = null,
 ) {
     val ctx = LocalContext.current
     // A secret link stays out of screenshots and the Recents preview while shown.
@@ -91,10 +92,14 @@ fun LinkDialog(
     InfoDialog(title = title, onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(about)
+            if (appLink != null) Text(stringResource(R.string.link_web_risk))
             QrCode(link, stringResource(R.string.qr_code_of, title))
             Text(link, style = MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KitButton(icon = Icons.Filled.ContentCopy, label = stringResource(R.string.link_copy), onClick = { copyText(ctx, link, title, sensitive = secret) })
+                KitButton(icon = Icons.Filled.ContentCopy, label = stringResource(if (appLink != null) R.string.link_copy_web else R.string.link_copy), onClick = { copyText(ctx, link, title, sensitive = secret) })
+                if (appLink != null) {
+                    KitButton(icon = Icons.Filled.ContentCopy, label = stringResource(R.string.link_copy_app), onClick = { copyText(ctx, appLink, title, sensitive = true) })
+                }
                 if (shareable) {
                     KitButton(icon = Icons.Filled.Share, label = stringResource(R.string.link_share), onClick = {
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)

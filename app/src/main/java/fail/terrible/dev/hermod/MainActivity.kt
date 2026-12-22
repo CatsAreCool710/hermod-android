@@ -42,6 +42,7 @@ import fail.terrible.dev.hermod.engine.Connection
 import fail.terrible.dev.hermod.engine.ConnectionState
 import fail.terrible.dev.hermod.ui.AboutScreen
 import fail.terrible.dev.hermod.ui.JoinRules
+import fail.terrible.dev.hermod.ui.InviteLink
 import fail.terrible.dev.hermod.ui.AdminPage
 import fail.terrible.dev.hermod.ui.AdminScreen
 import fail.terrible.dev.hermod.ui.ConversationsScreen
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity() {
         // A link is new only on a fresh start: not when Android recreates the activity, or Recents
         // opens it again with the intent it first had.
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (savedInstanceState == null && !fromHistory) offerLoginLink(intent) else intent.data = null
+        takeLink(intent, savedInstanceState == null && !fromHistory)
     }
 
     override fun onResume() {
@@ -97,22 +98,35 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        offerLoginLink(intent)
+        takeLink(intent, intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0)
     }
 
-    /** A login link from another app or a web page: offered, and used only once the person says yes. */
-    private fun offerLoginLink(intent: Intent) {
-        val data = intent.data?.takeIf { it.scheme == "hermod" } ?: return
-        when (data.host) {
-            "login" -> Connection.offerLoginLink(data.toString())
-            // An invitation to sign up: the sign-up opens with it, or, logged in, says to log out first.
-            "invite" -> Connection.openInvite(data.toString())
-            // A channel or contact link: the engine asks first, once logged in.
-            in JoinRules.JOIN_HOSTS -> Connection.askJoinLinkWhenIn(data.toString())
-            else -> return
+    private var linkNotice by mutableStateOf<Int?>(null)
+
+    /** Consume once. Neither the message nor its link belongs in restored activity state. */
+    private fun takeLink(intent: Intent, fresh: Boolean) {
+        val shared = intent.action == Intent.ACTION_SEND
+        val data = intent.data
+        val link = consumeLink(intent, fresh)
+        if (!fresh) return
+        if (!shared && data?.scheme == "fail.terrible.dev.hermod") {
+            if (intent.action != Intent.ACTION_VIEW || link == null || !Connection.browserLogin.receive(link)) {
+                linkNotice = R.string.browser_return_expired
+            }
+            return
         }
-        // Not kept in the activity's intent, where a restart would use it again.
-        intent.data = null
+        when {
+            link == null -> if (shared) linkNotice = R.string.shared_link_invalid
+            !shared && data?.scheme == "hermod" && data.host == "login" -> Connection.offerLoginLink(link)
+            InviteLink.isLink(link) && InviteLink.parse(link) != null -> Connection.openInvite(link)
+            JoinRules.asksFirst(link) -> {
+                if (Connection.state.value.phase == ConnectionState.Phase.LOGGED_OUT) {
+                    linkNotice = R.string.shared_link_held
+                }
+                Connection.askJoinLinkWhenIn(link)
+            }
+            else -> linkNotice = R.string.shared_link_invalid
+        }
     }
 
     @Composable
@@ -128,6 +142,17 @@ class MainActivity : ComponentActivity() {
         // An invitation opened while logged in is for a new account: dropped, saying so.
         val openedInvite by Connection.openedInvite.collectAsStateWithLifecycle()
         val tell = LocalFeedback.current
+        val signedIn = stringResource(R.string.browser_signed_in, state.address)
+        LaunchedEffect(state.phase) {
+            if (state.phase == ConnectionState.Phase.CONNECTED) tell(signedIn)
+        }
+        linkNotice?.let { id ->
+            val message = stringResource(id)
+            LaunchedEffect(message) {
+                tell(message)
+                linkNotice = null
+            }
+        }
         val logOutFirst = stringResource(R.string.invite_link_logged_in)
         LaunchedEffect(openedInvite, loggedIn) {
             if (openedInvite != null && loggedIn) {
@@ -253,3 +278,23 @@ private fun AccessibleTheme(content: @Composable () -> Unit) {
 }
 
 private const val FLASH_MS = 600L
+
+/** Take a shared link once. Discard even a stale intent's text and clipboard payload. */
+internal fun consumeLink(intent: Intent, fresh: Boolean): String? {
+    val shared = intent.action == Intent.ACTION_SEND
+    // Clearing data clears the MIME type too. Read it first.
+    val data = intent.data
+    val plain = intent.type == "text/plain"
+    intent.data = null
+    if (!shared) {
+        if (data?.scheme == "fail.terrible.dev.hermod") {
+            intent.replaceExtras(null as Bundle?)
+            intent.clipData = null
+        }
+        return if (fresh) data?.toString() else null
+    }
+    val text = if (fresh && plain) intent.getCharSequenceExtra(Intent.EXTRA_TEXT) else null
+    intent.replaceExtras(null as Bundle?)
+    intent.clipData = null
+    return text?.let { JoinRules.sharedLink(it.toString()) }
+}

@@ -7,6 +7,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
+import androidx.browser.customtabs.CustomTabsIntent
+import fail.terrible.dev.hermod.ui.kit.rememberRefocus
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.runtime.LaunchedEffect
@@ -70,6 +72,11 @@ import fail.terrible.dev.hermod.ui.kit.announcedWhenSettled
 @Composable
 fun LoginScreen(state: ConnectionState, onAbout: () -> Unit) {
     val browserStep by Connection.browserLogin.step.collectAsState()
+    val native = browserStep as? BrowserLoginFlow.Step.Native
+    val pending = browserStep as? BrowserLoginFlow.Step.Pending
+    var stay by rememberSaveable { mutableStateOf(true) }
+    val context = LocalContext.current
+    var input by remember { mutableStateOf(state.address.ifEmpty { Connection.lastLogin(context).first }) }
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
@@ -78,14 +85,21 @@ fun LoginScreen(state: ConnectionState, onAbout: () -> Unit) {
             when (state.phase) {
                 Phase.CONNECTING -> state.mail.prompt?.let { MailPromptPage(it) } ?: Connecting(state)
                 Phase.SECOND_FACTOR -> SecondFactor(state)
-                else -> if (browserStep != BrowserLoginFlow.Step.Idle) {
+                else -> if (browserStep != BrowserLoginFlow.Step.Idle && native == null && pending == null) {
                     BrowserLoginPane(browserStep)
                 } else {
                     var signingUp by rememberSaveable { mutableStateOf(false) }
                     // An invitation link opened from elsewhere goes to the sign-up.
                     val openedInvite by Connection.openedInvite.collectAsState()
                     LaunchedEffect(openedInvite) { if (openedInvite != null) signingUp = true }
-                    if (signingUp) SignupForm(state) { signingUp = false } else LoginForm(state) { signingUp = true }
+                    if (signingUp || native?.create == true) {
+                        SignupForm(state, native?.server, stay) {
+                            signingUp = false
+                            Connection.browserLogin.cancel()
+                        }
+                    } else {
+                        LoginForm(state, native?.server, pending?.message, input, { input = it }, stay, { stay = it })
+                    }
                     // That Hermod is very experimental, and its licenses, before logging in too.
                     KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.menu_about), style = ButtonStyle.TEXT, onClick = onAbout)
                 }
@@ -148,83 +162,110 @@ private fun NeedsLink(code: String) {
 }
 
 @Composable
-private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
+private fun LoginForm(
+    state: ConnectionState, native: BrowserLoginFlow.Server?, notice: String?,
+    input: String, changeInput: (String) -> Unit, stay: Boolean, changeStay: (Boolean) -> Unit,
+) {
     val context = LocalContext.current
-    val last = remember { Connection.lastLogin(context) }
-    var address by rememberSaveable { mutableStateOf(state.address.ifEmpty { last.first }) }
-    var server by rememberSaveable { mutableStateOf(last.second) }
+    val server = native?.socket.orEmpty()
+    var address by remember(native) { mutableStateOf(native?.address.orEmpty()) }
+    val focus = rememberRefocus()
+    LaunchedEffect(native, notice) { focus.request() }
     // Never saved across a restart of the screen: the password stays only as long as it is typed.
     var password by remember { mutableStateOf("") }
     var link by remember { mutableStateOf("") }
-    var stay by rememberSaveable { mutableStateOf(true) }
     var problem by remember { mutableStateOf<String?>(null) }
     val needsAddress = stringResource(R.string.login_needs_address)
     val needsPassword = stringResource(R.string.login_needs_password)
     val needsLink = stringResource(R.string.login_needs_link)
-    val logIn = {
-        problem = when {
-            address.isBlank() -> needsAddress
-            password.isEmpty() -> needsPassword
-            else -> null
-        }
-        if (problem == null) {
-            Connection.logInWithPassword(context, address.trim(), server.trim(), password, stay)
-            password = ""
+    val needsServer = stringResource(R.string.login_needs_server)
+    fun browse(create: Boolean = false, device: Boolean = false) {
+        problem = if (input.isBlank()) needsServer else null
+        if (problem == null) Connection.logInWithBrowser(context, input.trim(), stay, create, device)
+    }
+    val logIn: () -> Unit = {
+        if (native == null) {
+            browse()
+        } else {
+            problem = when {
+                address.isBlank() -> needsAddress
+                password.isEmpty() -> needsPassword
+                else -> null
+            }
+            if (problem == null) {
+                Connection.browserLogin.cancel()
+                Connection.logInWithPassword(context, address.trim(), server.trim(), password, stay)
+                password = ""
+            }
         }
     }
 
     Heading(stringResource(R.string.login_heading), style = MaterialTheme.typography.headlineSmall)
-    val said = problem ?: state.ended
-    if (said != null) Text(said, color = MaterialTheme.colorScheme.error, modifier = Modifier.announcedWhenSettled(said))
-    KitField(
-        value = address,
-        onValueChange = { address = it },
-        label = stringResource(R.string.login_address),
-        hint = stringResource(R.string.login_address_hint),
-        kind = FieldKind.EMAIL,
-        imeAction = ImeAction.Next,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    KitField(
-        value = password,
-        onValueChange = { password = it },
-        label = stringResource(R.string.login_password),
-        kind = FieldKind.PASSWORD,
-        imeAction = ImeAction.Done,
-        onImeAction = logIn,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    KitField(
-        value = server,
-        onValueChange = { server = it },
-        label = stringResource(R.string.login_server),
-        hint = stringResource(R.string.login_server_hint),
-        kind = FieldKind.HOST,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    val said = problem ?: notice ?: state.ended
+    if (said != null) Text(said, modifier = Modifier.announcedWhenSettled(said))
+    if (native == null) {
+        KitField(
+            value = input, onValueChange = changeInput,
+            label = stringResource(R.string.login_first_server), hint = stringResource(R.string.login_first_hint),
+            kind = FieldKind.EMAIL, imeAction = ImeAction.Done, onImeAction = logIn,
+            modifier = focus.target.fillMaxWidth(),
+        )
+    } else {
+        KitField(
+            value = address,
+            onValueChange = { address = it },
+            label = stringResource(R.string.login_address),
+            hint = stringResource(R.string.login_address_hint),
+            kind = FieldKind.EMAIL,
+            imeAction = ImeAction.Next,
+            modifier = focus.target.fillMaxWidth(),
+        )
+        KitField(
+            value = password,
+            onValueChange = { password = it },
+            label = stringResource(R.string.login_password),
+            kind = FieldKind.PASSWORD,
+            imeAction = ImeAction.Done,
+            onImeAction = logIn,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     SwitchRow(
         label = stringResource(R.string.login_stay),
         description = stringResource(R.string.login_stay_description),
         checked = stay,
-        onCheckedChange = { stay = it },
+        onCheckedChange = changeStay,
     )
     KitButton(icon = Icons.AutoMirrored.Filled.Login, label = stringResource(R.string.login_button), style = ButtonStyle.FILLED, onClick = logIn)
-    KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.mail_forgot), onClick = {
-        if (address.isBlank()) problem = needsAddress else {
-            password = ""
-            Connection.forgotPassword(context, address.trim(), server.trim())
+    if (native == null) {
+        KitButton(icon = Icons.Filled.PersonAdd, label = stringResource(R.string.signup_open), onClick = { browse(create = true) })
+        Text(stringResource(R.string.login_browser_about))
+        KitButton(icon = Icons.Filled.Language, label = stringResource(R.string.login_device_code), onClick = { browse(device = true) })
+    } else {
+        KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.mail_forgot), onClick = {
+            if (address.isBlank()) problem = needsAddress else {
+                password = ""
+                Connection.browserLogin.cancel()
+                Connection.forgotPassword(context, address.trim(), server.trim())
+            }
+        })
+        KitButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = stringResource(R.string.signup_back), onClick = { Connection.browserLogin.cancel() })
+    }
+
+    val held = stringResource(R.string.shared_link_held)
+    val feedback = fail.terrible.dev.hermod.ui.kit.LocalFeedback.current
+    fun openLink(value: String) {
+        problem = null
+        val text = value.trim()
+        when {
+            InviteLink.isLink(text) -> Connection.openInvite(text)
+            JoinRules.asksFirst(text) -> {
+                Connection.askJoinLinkWhenIn(text)
+                feedback(held)
+            }
+            else -> Connection.logInWithLink(context, text, stay)
         }
-    })
-
-    Text(stringResource(R.string.login_browser_about))
-    KitButton(
-        icon = Icons.Filled.Language, label = stringResource(R.string.login_browser_button),
-        onClick = {
-            problem = if (address.isBlank()) needsAddress else null
-            if (problem == null) Connection.logInWithBrowser(context, address.trim(), server.trim(), stay)
-        },
-    )
-
+    }
     Heading(stringResource(R.string.login_link_heading))
     KitField(
         value = link,
@@ -239,26 +280,23 @@ private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
             if (link.isBlank()) {
                 problem = needsLink
             } else {
-                problem = null
-                Connection.logInWithLink(context, link.trim(), stay)
+                openLink(link)
                 link = ""
             }
         },
     )
     // A login link as a QR code, from another device's account page: logs in once scanned.
-    val scan = rememberQrScanner { scanned -> problem = null; Connection.logInWithLink(context, scanned.trim(), stay) }
+    val scan = rememberQrScanner { scanned -> openLink(scanned) }
     KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.login_scan), onClick = scan)
 
-    Heading(stringResource(R.string.signup_heading))
-    KitButton(icon = Icons.Filled.PersonAdd, label = stringResource(R.string.signup_open), onClick = onSignUp)
 }
 
 /** Making an account, then logging in to it, as the desktop's Create account dialog. */
 @Composable
-private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
+private fun SignupForm(state: ConnectionState, native: BrowserLoginFlow.Server?, stay: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current
-    var address by rememberSaveable { mutableStateOf("") }
-    var server by rememberSaveable { mutableStateOf("") }
+    var address by rememberSaveable { mutableStateOf(native?.address.orEmpty()) }
+    var server by rememberSaveable { mutableStateOf(native?.socket.orEmpty()) }
     // Never saved across a restart of the screen.
     var password by remember { mutableStateOf("") }
     var invite by remember { mutableStateOf("") }
@@ -293,7 +331,7 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
     })
     aboutServer?.let { ServerInfoSection(it) }
     KitField(value = note, onValueChange = { note = it }, label = stringResource(R.string.signup_note), hint = stringResource(R.string.signup_note_about), singleLine = false, modifier = Modifier.fillMaxWidth())
-    KitField(value = server, onValueChange = { server = it }, label = stringResource(R.string.login_server), hint = stringResource(R.string.login_server_hint), kind = FieldKind.HOST, modifier = Modifier.fillMaxWidth())
+    if (native == null) KitField(value = server, onValueChange = { server = it }, label = stringResource(R.string.login_server), hint = stringResource(R.string.login_server_hint), kind = FieldKind.HOST, modifier = Modifier.fillMaxWidth())
     KitButton(icon = Icons.Filled.PersonAdd, label = stringResource(R.string.signup_button), style = ButtonStyle.FILLED, onClick = {
         problem = when {
             address.isBlank() -> needsAddress
@@ -305,7 +343,8 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
         if (problem == null) {
             // The server takes the code only; a link also says where to connect.
             val connectTo = server.trim().ifEmpty { parsedInvite?.server.orEmpty() }
-            Connection.signUp(context, address.trim(), connectTo, password, parsedInvite?.code, note)
+            Connection.browserLogin.cancel()
+            Connection.signUp(context, address.trim(), connectTo, password, parsedInvite?.code, note, stay)
             password = ""
             invite = ""
         }
@@ -323,29 +362,35 @@ private fun BrowserLoginPane(step: BrowserLoginFlow.Step) {
     val context = LocalContext.current
     Heading(stringResource(R.string.login_browser_button), style = MaterialTheme.typography.headlineSmall)
     when (step) {
-        BrowserLoginFlow.Step.Idle -> Unit
+        BrowserLoginFlow.Step.Idle, is BrowserLoginFlow.Step.Native, is BrowserLoginFlow.Step.Pending -> Unit
         BrowserLoginFlow.Step.Starting -> {
             val text = stringResource(R.string.login_browser_starting)
             Text(text, Modifier.announcedWhenSettled(text))
         }
         is BrowserLoginFlow.Step.Waiting -> {
-            var opened by remember(step.page) { mutableStateOf(true) }
-            LaunchedEffect(step.page) { opened = openPage(context, step.page) }
-            Text(stringResource(R.string.login_browser_code), style = MaterialTheme.typography.titleMedium)
-            // Spaced out, so a screen reader reads it a character at a time.
-            Text(
-                step.userCode,
-                style = MaterialTheme.typography.displaySmall,
-                modifier = Modifier.announcedWhenSettled(spokenCode(step.userCode)).semantics {
-                    contentDescription = spokenCode(step.userCode)
-                },
-            )
-            Text(pluralStringResource(R.plurals.login_browser_explain, step.minutes.toInt(), step.minutes.toInt()))
+            KeepOffScreenshots()
+            var opened by remember(step) { mutableStateOf(true) }
+            LaunchedEffect(step) {
+                if (Connection.browserLogin.takePage(step)) opened = openPage(context, step.page)
+            }
+            if (step.userCode.isNotEmpty()) {
+                Text(stringResource(R.string.login_browser_code), style = MaterialTheme.typography.titleMedium)
+                // Spaced out, so a screen reader reads it a character at a time.
+                Text(
+                    step.userCode,
+                    style = MaterialTheme.typography.displaySmall,
+                    modifier = Modifier.announcedWhenSettled(spokenCode(step.userCode)).semantics {
+                        contentDescription = spokenCode(step.userCode)
+                    },
+                )
+                Text(pluralStringResource(R.plurals.login_browser_explain, step.minutes.toInt(), step.minutes.toInt()))
+            }
             if (!opened) {
-                val text = stringResource(R.string.login_browser_no_browser, step.page)
+                val text = stringResource(R.string.login_browser_no_browser)
                 Text(text, color = MaterialTheme.colorScheme.error, modifier = Modifier.announcedWhenSettled(text))
             }
-            Text(stringResource(R.string.login_browser_waiting))
+            val waiting = stringResource(R.string.login_browser_waiting)
+            Text(waiting, Modifier.announcedWhenSettled(waiting))
             KitButton(icon = Icons.AutoMirrored.Filled.OpenInNew, label = stringResource(R.string.login_browser_open), onClick = { opened = openPage(context, step.page) })
         }
         BrowserLoginFlow.Step.AskStay -> KitDialog(
@@ -366,10 +411,18 @@ private fun BrowserLoginPane(step: BrowserLoginFlow.Step) {
 /** A code as a screen reader should say it: one character at a time, "B C D F - G H J K". */
 internal fun spokenCode(code: String): String = code.toList().joinToString(" ")
 
-/** Opens [page] in the browser; false when no browser could. */
-private fun openPage(context: Context, page: String): Boolean = try {
-    context.startActivity(Intent(Intent.ACTION_VIEW, page.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    true
-} catch (_: ActivityNotFoundException) {
-    false
+/** A browser without a Custom Tabs service handles the ordinary view intent. */
+internal fun openPage(context: Context, page: String): Boolean {
+    val uri = page.toUri()
+    return try {
+        CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, uri)
+        true
+    } catch (_: ActivityNotFoundException) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
+    }
 }
