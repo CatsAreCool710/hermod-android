@@ -554,6 +554,7 @@ data class ServerSettings(
 enum class VoiceQuality {
     @SerialName("minimal") MINIMAL, @SerialName("ultra_low") ULTRA_LOW, @SerialName("very_low") VERY_LOW,
     @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("standard") STANDARD, @SerialName("high") HIGH,
+    @SerialName("uhq") UHQ,
 }
 
 /** Who may make channels, and how many (hermod-proto's `ChannelRules`). */

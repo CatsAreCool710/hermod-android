@@ -23,6 +23,7 @@ enum class EngineNoise { @SerialName("off") OFF, @SerialName("low") LOW, @Serial
 enum class QualityChoice {
     @SerialName("auto") AUTO, @SerialName("minimal") MINIMAL, @SerialName("ultra_low") ULTRA_LOW, @SerialName("very_low") VERY_LOW,
     @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("standard") STANDARD, @SerialName("high") HIGH,
+    @SerialName("uhq") UHQ,
 }
 
 /** How quiet a voice voice activity still hears: low for a noisy room, high for a quiet one. */

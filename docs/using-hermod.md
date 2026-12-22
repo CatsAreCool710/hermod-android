@@ -278,8 +278,11 @@ If the headset microphone disconnects while you wait or talk, the turn
 ends even if the button never sends a release. Check which microphone
 is connected before pressing again.
 
-When you release, Hermod finishes sending sound recorded before
-release, including samples still in the microphone's buffer. Your
+By default, letting go ends capture. **Push-to-talk release delay**
+can keep your microphone live a little longer. Press and hold again
+during that time to keep the same turn. A second press inside the
+lock time still locks it. Hermod finishes sending the last recorded
+samples, including sound held back by the microphone and codec. Your
 server can wait up to
 30 milliseconds for missing packets. Across servers the hosting server
 can wait up to another 250 milliseconds. After release your phone can

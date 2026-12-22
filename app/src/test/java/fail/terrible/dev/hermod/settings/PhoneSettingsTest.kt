@@ -31,6 +31,19 @@ class PhoneSettingsTest {
     }
 
     @Test
+    fun releaseDelayIsSeparateAndOffByDefault() {
+        assertEquals(0, PhoneSettings().talkReleaseMs)
+        for (ms in listOf(150, 1000, -1, 1001, 0)) {
+            Phone.update(ctx) { it.copy(talkReleaseMs = ms, talkLockMs = 200) }
+            Phone.forget()
+            Phone.load(ctx)
+            assertEquals(if (ms in 0..1000) ms else 0, Phone.settings.value.talkReleaseMs)
+            assertEquals(200, Phone.settings.value.talkLockMs)
+        }
+        Phone.update(ctx) { it.copy(talkLockMs = 0) }
+    }
+
+    @Test
     fun settingsAreKeptInOneStoreAndReadBack() {
         Phone.forget()
         Phone.update(ctx) { it.copy(startAfterRestart = false, throughDnd = ThroughDnd.ALARM, voiceOutput = VoiceOutput.EARPIECE) }

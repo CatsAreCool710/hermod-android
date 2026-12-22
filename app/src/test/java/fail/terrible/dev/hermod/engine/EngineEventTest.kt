@@ -3,12 +3,23 @@
 
 package fail.terrible.dev.hermod.engine
 
+import fail.terrible.dev.hermod.settings.QualityChoice
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The engine's events, as hermod-core writes them for the control socket. */
 class EngineEventTest {
+    @Test
+    fun uhqIsAnExplicitChoiceAndServerLimit() {
+        val wire = "\"uhq\""
+        assertEquals(VoiceQuality.UHQ, Json.decodeFromString(VoiceQuality.serializer(), wire))
+        assertEquals(wire, Json.encodeToString(VoiceQuality.serializer(), VoiceQuality.UHQ))
+        assertEquals(QualityChoice.UHQ, Json.decodeFromString(QualityChoice.serializer(), wire))
+        assertEquals(wire, Json.encodeToString(QualityChoice.serializer(), QualityChoice.UHQ))
+    }
+
     @Test
     fun resendKeepsOnlyTheAddressInTheOpenForm() {
         val draft = fail.terrible.dev.hermod.ui.EmailEdit("kim@example.org").enteredCode("1")

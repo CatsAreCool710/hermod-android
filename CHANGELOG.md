@@ -4,6 +4,12 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Let Auto recover after short turns on the same connection. Ignore the pauses between turns.
+
+- Add UHQ (ultra high quality) to voice settings and the server limit. Improve Medium, Standard and High. Keep Auto at Standard on good connections.
+
+- Keep the last samples of a voice turn in Echo, conversations and recordings. An optional release delay for hold-to-talk starts off.
+
 - Use a name to add or invite someone on your server. TalkBack and the lists omit the local domain in everyday use and keep the full address for verification, blocking and reports.
 
 - Keep Hermod's echo cancellation paired with the current session's audio when other sounds are previewed.

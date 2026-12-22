@@ -262,13 +262,13 @@ class KeepAliveService : Service() {
             }
             key.down(false, true)
         } else {
-            key.up(false, live, settings.talkLockMs.toUShort())
+            key.up(false, live, settings.talkLockMs.toUShort(), settings.talkReleaseMs.toUShort())
         }
         when (action) {
-            TalkAction.LOCK -> {
+            TalkAction.RESUME, TalkAction.LOCK -> {
                 headsetTimer?.cancel()
                 headsetTimer = null
-                Connection.announceTalkLock()
+                if (action == TalkAction.LOCK) Connection.announceTalkLock()
             }
             TalkAction.WAIT -> {
                 headsetTimer = scope.launch {

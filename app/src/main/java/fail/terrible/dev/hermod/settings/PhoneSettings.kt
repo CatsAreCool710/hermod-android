@@ -55,6 +55,8 @@ data class PhoneSettings(
     val pressToStart: Boolean = false,
     /** Maximum milliseconds between hold-to-talk presses. Zero disables double-tap locking. */
     val talkLockMs: Int = 0,
+    /** Extra live microphone time after releasing a granted hold. */
+    val talkReleaseMs: Int = 0,
     val headset: HeadsetMode = HeadsetMode.OFF,
     val noise: NoiseChoice = NoiseChoice.NONE,
     /** The voice call preset's echo canceller and automatic gain, through android.media.audiofx. */
@@ -120,7 +122,10 @@ object Phone {
         mutable.value = PhoneSettings()
     }
 
-    private fun PhoneSettings.checked() = if (talkLockMs in 0..1000) this else copy(talkLockMs = 0)
+    private fun PhoneSettings.checked() = copy(
+        talkLockMs = talkLockMs.takeIf { it in 0..1000 } ?: 0,
+        talkReleaseMs = talkReleaseMs.takeIf { it in 0..1000 } ?: 0,
+    )
 
     /** Reads them once; later calls do nothing. */
     fun load(context: Context) {

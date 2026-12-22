@@ -702,6 +702,7 @@ private fun ServerSettingsPage(now: ServerSettings) {
             Choice(VoiceQuality.MEDIUM, stringResource(R.string.settings_quality_medium), stringResource(R.string.settings_quality_medium_about)),
             Choice(VoiceQuality.STANDARD, stringResource(R.string.settings_quality_standard), stringResource(R.string.settings_quality_standard_about)),
             Choice(VoiceQuality.HIGH, stringResource(R.string.settings_quality_high), stringResource(R.string.settings_quality_high_about)),
+            Choice(VoiceQuality.UHQ, stringResource(R.string.settings_quality_uhq), stringResource(R.string.settings_quality_uhq_about)),
         ),
         selected = voiceQuality,
         onSelect = { voiceQuality = it },

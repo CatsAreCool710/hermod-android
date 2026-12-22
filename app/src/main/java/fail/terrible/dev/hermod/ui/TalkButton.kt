@@ -91,6 +91,7 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolea
     val phone by Phone.settings.collectAsState()
     val pressToStart by rememberUpdatedState(phone.pressToStart)
     val lockMs by rememberUpdatedState(phone.talkLockMs)
+    val releaseMs by rememberUpdatedState(phone.talkReleaseMs)
     val micRefused = stringResource(R.string.talk_needs_microphone)
     val askForMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) tell(micRefused)
@@ -123,6 +124,7 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolea
                 locked = true
                 Connection.announceTalkLock()
             }
+            TalkAction.RESUME -> waiting[0]?.cancel()
             TalkAction.NOTHING -> {}
         }
     }
@@ -145,7 +147,7 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolea
     }
 
     fun release(released: Boolean) {
-        if (released) act(key.up(false, live(), lockMs.toUShort())) else act(TalkAction.STOP)
+        if (released) act(key.up(false, live(), lockMs.toUShort(), releaseMs.toUShort())) else act(TalkAction.STOP)
     }
 
     fun cancelHeld() {

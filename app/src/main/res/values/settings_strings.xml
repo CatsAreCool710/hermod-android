@@ -159,6 +159,8 @@
     <string name="settings_sounds_messages">Message and invite sounds</string>
     <string name="settings_sounds_on_count">Sounds: %1$d of %2$d on</string>
     <string name="settings_vibrations_on_count">vibrations: %1$d of %2$d on</string>
+    <string name="settings_talk_release">Push-to-talk release delay</string>
+    <string name="settings_talk_release_about">Off by default. The microphone keeps sending for this long after you let go. Try 150 milliseconds if the ends of words are missing. The lock time and release delay overlap.</string>
     <string name="settings_talk_lock">Push-to-talk lock time</string>
     <string name="settings_talk_lock_off">Off</string>
     <plurals name="settings_talk_lock_ms">

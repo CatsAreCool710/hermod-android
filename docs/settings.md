@@ -65,6 +65,11 @@ It cancels that request. Changes already made to a channel stand.
   keyboard keys and a headset in hold mode. When enabled, releasing early
   after permission keeps the microphone on for the rest of the interval.
   Press the same button again in time to lock that turn. Press once more to stop.
+- **Push-to-talk release delay** keeps the microphone live after you
+  let go of a granted turn. Off by default. Try 150 milliseconds if
+  you cut off the ends of words. The slider goes up to 1,000 in steps
+  of 10. It applies to the talk button, keyboard and headset in hold
+  mode. If both timers are on, they overlap. The later one stops you.
 - **Headset button**: **Off** (to start with), where the button keeps controlling media;
   **Press to start and stop**, for most Bluetooth headsets; or **Hold to
   talk**, for headsets that send both press and release, as wired ones do.
@@ -99,16 +104,21 @@ It cancels that request. Changes already made to a channel stand.
   silence of**, from half a second up. Off to start with. It's also in
   **More options**.
 - **Network**: **Voice quality**, from Minimal (about 6 kbit/s, robotic and
-  a quarter of a second later) to High (about 137 kbit/s in 10 ms packets).
+  a quarter of a second later) to UHQ (ultra high quality, about 161 kbit/s
+  in 10 ms packets, 116 in 20 ms packets). UHQ needs a server and
+  channel that allow it. High and UHQ need a microphone recording at
+  44.1 kHz or higher. With a slower microphone the encoder uses Standard.
   **Auto**, the default, uses Standard, lowers it a step at a time on a
   poor connection down to Minimal, and raises it again once the
-  connection recovers; it never chooses Medium or High. A server or
-  channel may allow less than you choose.
+  connection recovers; it never chooses Medium, High or UHQ. A server or
+  channel may allow less than you choose. Short turns count together
+  toward a measurement. Time between turns does not count. Reconnecting
+  starts a fresh measurement.
 - **Voice packets**: **Automatic**, the default, sends 10 ms packets while
   your connection keeps up and 20 or 40 ms ones while it does not.
   **10 ms** has the least delay; **20 ms** uses about 44 kbit/s less;
-  **40 ms** about 67 kbit/s less at Standard, and High goes in 20 ms.
-  Only Standard and High use these lengths. A server may not allow the
+  **40 ms** about 67 kbit/s less at Standard, and High and UHQ go in 20 ms.
+  Only Standard, High and UHQ use these lengths. A server may not allow the
   shortest.
 
 ## Output

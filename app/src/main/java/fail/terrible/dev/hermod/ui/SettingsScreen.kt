@@ -257,23 +257,34 @@ private fun TalkingPage() {
         s.headset,
         { v -> Phone.update(ctx) { it.copy(headset = v) } },
     )
-    val label = stringResource(R.string.settings_talk_lock)
-    val value = if (s.talkLockMs == 0) stringResource(R.string.settings_talk_lock_off)
-        else pluralStringResource(R.plurals.settings_talk_lock_ms, s.talkLockMs, s.talkLockMs)
+    val disabled = s.pressToStart && s.headset != HeadsetMode.HOLD
+    TalkTimer(stringResource(R.string.settings_talk_lock), s.talkLockMs, disabled) { ms ->
+        Phone.update(ctx) { it.copy(talkLockMs = ms) }
+    }
+    Text(stringResource(R.string.settings_talk_lock_about))
+    TalkTimer(stringResource(R.string.settings_talk_release), s.talkReleaseMs, disabled) { ms ->
+        Phone.update(ctx) { it.copy(talkReleaseMs = ms) }
+    }
+    Text(stringResource(R.string.settings_talk_release_about))
+}
+
+@Composable
+private fun TalkTimer(label: String, milliseconds: Int, disabled: Boolean, changed: (Int) -> Unit) {
+    val value = if (milliseconds == 0) stringResource(R.string.settings_talk_lock_off)
+        else pluralStringResource(R.plurals.settings_talk_lock_ms, milliseconds, milliseconds)
     Text(stringResource(R.string.settings_talk_lock_value, label, value))
     KitSlider(
-        value = s.talkLockMs.toFloat(),
+        value = milliseconds.toFloat(),
         onValueChange = { v ->
             val ms = (v / 10f).roundToInt() * 10
-            if (ms != s.talkLockMs) Phone.update(ctx) { it.copy(talkLockMs = ms) }
+            if (ms != milliseconds) changed(ms)
         },
         range = 0f..1000f,
         name = label,
         spoken = value,
         steps = 99,
-        disabledReason = if (s.pressToStart && s.headset != HeadsetMode.HOLD) stringResource(R.string.settings_talk_lock_hold) else null,
+        disabledReason = if (disabled) stringResource(R.string.settings_talk_lock_hold) else null,
     )
-    Text(stringResource(R.string.settings_talk_lock_about))
 }
 
 @Composable
@@ -413,6 +424,7 @@ private fun InputPage() {
             Choice(QualityChoice.MEDIUM, stringResource(R.string.settings_quality_medium), stringResource(R.string.settings_quality_medium_about)),
             Choice(QualityChoice.STANDARD, stringResource(R.string.settings_quality_standard), stringResource(R.string.settings_quality_standard_about)),
             Choice(QualityChoice.HIGH, stringResource(R.string.settings_quality_high), stringResource(R.string.settings_quality_high_about)),
+            Choice(QualityChoice.UHQ, stringResource(R.string.settings_quality_uhq), stringResource(R.string.settings_quality_uhq_about)),
         ),
         e.quality,
         { v -> EngineAudio.update { it.copy(quality = v) } },
