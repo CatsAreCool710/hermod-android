@@ -65,6 +65,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.focused
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.LaunchedEffect
@@ -198,7 +200,7 @@ fun SettingsScreen(state: ConnectionState, account: Boolean = false, onBack: () 
                 SettingsPage.ACCOUNT_REPORTS -> AccountReportsPage(state)
                 SettingsPage.ACCOUNT_DELETE -> DeletePage(state)
                 SettingsPage.TALKING -> TalkingPage()
-                SettingsPage.INPUT -> InputPage()
+                SettingsPage.INPUT -> InputPage(state)
                 SettingsPage.OUTPUT -> OutputPage(open)
                 SettingsPage.HISTORY -> HistoryPage(state, open)
                 SettingsPage.ACCESSIBILITY -> AccessibilityPage()
@@ -288,7 +290,7 @@ private fun TalkTimer(label: String, milliseconds: Int, disabled: Boolean, chang
 }
 
 @Composable
-private fun InputPage() {
+private fun InputPage(state: ConnectionState) {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
@@ -440,6 +442,12 @@ private fun InputPage() {
         e.packetMs,
         { v -> EngineAudio.update { it.copy(packetMs = v) } },
     )
+    val voice = remember(state.voiceInput, e.quality, e.packetMs) {
+        state.voiceInput?.let { uniffi.hermod_mobile.voiceInputWords(it) }
+    }
+    if (voice != null) {
+        Text(voice, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
 }
 
 /** What plays: where and how loud, deafening, and how others are heard while you talk. */

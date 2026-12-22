@@ -103,7 +103,7 @@ It cancels that request. Changes already made to a channel stand.
   room, to Very high, for a quiet room or a soft voice; and **Stop after
   silence of**, from half a second up. Off to start with. It's also in
   **More options**.
-- **Network**: **Voice quality**, from Minimal (about 6 kbit/s, robotic and
+- **Network**: **Preferred voice quality**, from Minimal (about 6 kbit/s, robotic and
   a quarter of a second later) to UHQ (ultra high quality, about 161 kbit/s
   in 10 ms packets, 116 in 20 ms packets). UHQ needs a server and
   channel that allow it. High and UHQ need a microphone recording at
@@ -114,12 +114,19 @@ It cancels that request. Changes already made to a channel stand.
   channel may allow less than you choose. Short turns count together
   toward a measurement. Time between turns does not count. Reconnecting
   starts a fresh measurement.
-- **Voice packets**: **Automatic**, the default, sends 10 ms packets while
+- **Preferred voice packets**: **Automatic**, the default, sends 10 ms packets while
   your connection keeps up and 20 or 40 ms ones while it does not.
   **10 ms** has the least delay; **20 ms** uses about 44 kbit/s less;
   **40 ms** about 67 kbit/s less at Standard, and High and UHQ go in 20 ms.
   Only Standard, High and UHQ use these lengths. A server may not allow the
   shortest.
+
+Input keeps one pair of preferences for all servers. You can always choose
+UHQ. Below the choices, "Sends at High here in 20 ms packets" tells you
+what the selected conversation allows on the current connection. The host
+sets the ceiling. A channel can raise the minimum or lower the ceiling.
+With no open conversation selected, you see your home server's limits.
+TalkBack announces changes while you are on this page.
 
 ## Output
 

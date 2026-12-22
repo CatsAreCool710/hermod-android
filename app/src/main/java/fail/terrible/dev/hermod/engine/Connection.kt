@@ -170,8 +170,10 @@ data class ConnectionState(
     val vox: Boolean = false,
     /** What the server is called, if its owners named it. */
     val serverName: String? = null,
-    /** The server's talk time limit in seconds, from its welcome; 0 before one came. */
+    /** The server's talk time limit in seconds, at login and on changes. */
     val serverTalk: Int = 0,
+    /** The selected host and channel limits for the engine's Input readout. */
+    val voiceInput: String? = null,
     /** Who can hear a conversation, last asked for. */
     val audience: AudienceInfo? = null,
     /** A channel's link, last asked for, to share. */
@@ -1215,6 +1217,7 @@ object Connection {
                 is EngineEvent.Deafened -> s.copy(deafened = event.on)
                 is EngineEvent.Vox -> s.copy(vox = event.on)
                 is EngineEvent.ServerName -> s.copy(serverName = event.name)
+                is EngineEvent.VoiceInput -> s.copy(voiceInput = event.limits)
                 is EngineEvent.ServerTalkLimit -> s.copy(serverTalk = event.seconds)
                 is EngineEvent.Audience -> s.copy(audience = event.audience)
                 is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private, event.about, event.appLink))
@@ -1239,6 +1242,7 @@ object Connection {
                 // The engine says nothing of its own: every app says these words.
                 EngineEvent.PasswordChanged -> s.also { later { say(uniffi.hermod_mobile.passwordChangedWords()) } }
                 EngineEvent.Reconnecting -> s.clearStaff().copy(
+                    voiceInput = null,
                     phase = ConnectionState.Phase.RECONNECTING, requestedTalk = null, talking = false, talkingTo = null,
                     mail = s.mail.cancelChange(),
                 ).also {

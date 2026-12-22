@@ -310,6 +310,8 @@ class EngineEventTest {
 
     @Test
     fun readsTheServersListsTheAccountsReachAndQuestions() {
+        val limits = """{"highest":"high","shortest":20,"channel":null,"adapted":null}"""
+        assertEquals(EngineEvent.VoiceInput(limits), EngineEvent.parse("""{"VoiceInput":$limits}"""))
         assertEquals(EngineEvent.ServerTalkLimit(60), EngineEvent.parse("""{"ServerTalkLimit":60}"""))
         assertEquals(
             EngineEvent.LocalAccount(on = true, locked = true, domain = "example.org"),

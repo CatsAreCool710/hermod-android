@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Input shows the quality and packet length for the selected conversation, including channel minimums and server limits. Changing conversations keeps your saved choices.
+
 - Reuse unchanged Kotlin bindings. Build the generator separately so Android checks no longer need a desktop engine or desktop audio headers.
 
 - Let Auto recover after short turns on the same connection. Ignore the pauses between turns.

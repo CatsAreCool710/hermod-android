@@ -160,6 +160,7 @@ sealed interface EngineEvent {
     data class PushKey(val key: String?) : EngineEvent
     /** The server's talk time limit in seconds, at login: a new channel offers nothing longer. */
     data class ServerTalkLimit(val seconds: Int) : EngineEvent
+    data class VoiceInput(val limits: String) : EngineEvent
     /** Whether the account is local to its server, and whether the admins set it. */
     data class LocalAccount(val on: Boolean, val locked: Boolean, val domain: String) : EngineEvent
     /** Actions are local to this login. Never include their contents in a log. */
@@ -251,6 +252,7 @@ sealed interface EngineEvent {
                 "History" -> json.decodeFromJsonElement<HistoryBody>(body).let { History(it.conversation, it.items.map(HistoryItem::parse)) }
                 "ItemRemoved" -> json.decodeFromJsonElement<ItemRemovedBody>(body).let { ItemRemoved(it.conversation, it.id) }
                 "Sort" -> json.decodeFromJsonElement<SortBody>(body).let { Sort(it.account, it.here, it.unread_first) }
+                "VoiceInput" -> VoiceInput(body.toString())
                 "ServerTalkLimit" -> ServerTalkLimit((body as? JsonPrimitive)?.intOrNull ?: 0)
                 "LocalAccount" -> json.decodeFromJsonElement<LocalAccountBody>(body).let { LocalAccount(it.on, it.locked, it.domain) }
                 "Confirm" -> json.decodeFromJsonElement<ConfirmBody>(body).let { Confirm(it.question, it.command.toString()) }

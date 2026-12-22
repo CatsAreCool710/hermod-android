@@ -458,7 +458,7 @@
     <string name="settings_effect_phone">Phone</string>
     <string name="settings_effect_hermod">Hermod</string>
     <string name="settings_effect_none">Off</string>
-    <string name="settings_quality">Voice quality</string>
+    <string name="settings_quality">Preferred voice quality</string>
     <string name="settings_quality_auto">Auto</string>
     <string name="settings_quality_auto_about">Standard, lowered a step at a time on a poor connection, down to Minimal, and raised again once it recovers. Never Medium, High or UHQ.</string>
     <string name="settings_quality_very_low">Very low</string>
@@ -495,7 +495,7 @@
     <string name="vox_hang_one">1 second</string>
     <string name="settings_quality_minimal">Minimal</string>
     <string name="settings_quality_minimal_about">About 6 kbit/s. Robotic, and a quarter of a second later. The least data.</string>
-    <string name="settings_packets">Voice packets</string>
+    <string name="settings_packets">Preferred voice packets</string>
     <string name="settings_packets_auto">Automatic</string>
     <string name="settings_packets_auto_about">10 ms while your connection keeps up, and 20 or 40 ms while it does not. Only Standard and High quality use these lengths.</string>
     <string name="settings_packets_10">10 ms</string>
