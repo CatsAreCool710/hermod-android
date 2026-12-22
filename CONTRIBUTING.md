@@ -39,6 +39,12 @@ each ABI with cargo-ndk into `app/src/main/jniLibs`, and writes its Kotlin
 bindings with UniFFI. `-PhermodClient=PATH` builds it from another
 checkout of hermod-client, such as one you are changing.
 
+The host tool `hermod-bindgen` uses the engine's locked UniFFI version and
+reads the ARM64 library. It does not need a desktop audio stack. Gradle
+reuses unchanged Kotlin bindings. Cargo still checks each native target.
+For repeat checks in a temporary worktree, keep `CARGO_TARGET_DIR` at the
+same build directory for that checkout and toolchain.
+
 For the lint checks, install [gitleaks](https://github.com/gitleaks/gitleaks)
 and [shellcheck](https://www.shellcheck.net) if you can; the hooks and
 `scripts/check.sh` use them when they are there.

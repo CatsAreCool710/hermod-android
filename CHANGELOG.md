@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Reuse unchanged Kotlin bindings. Build the generator separately so Android checks no longer need a desktop engine or desktop audio headers.
+
 - Let Auto recover after short turns on the same connection. Ignore the pauses between turns.
 
 - Add UHQ (ultra high quality) to voice settings and the server limit. Improve Medium, Standard and High. Keep Auto at Standard on good connections.

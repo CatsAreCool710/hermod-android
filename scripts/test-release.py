@@ -18,6 +18,19 @@ class Release(unittest.TestCase):
         self.assertNotIn("matrix.name", checks)
         self.assertEqual(checks.count("run: ./gradlew "), 1)
 
+    def test_bindings_use_the_host_tool_and_track_their_inputs(self):
+        build = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+        task = build.split("val generateBindings =", 1)[1].split('tasks.named("preBuild")', 1)[0]
+        self.assertIn('"hermod-bindgen"', task)
+        self.assertNotIn('"-p", "hermod-mobile"', task)
+        self.assertIn('"--locked"', task)
+        self.assertIn("dependsOn(buildEngineTasks)", task)
+        self.assertIn("inputs.file(library)", task)
+        self.assertIn('"Cargo.lock"', task)
+        self.assertIn('"crates/hermod-bindgen"', task)
+        self.assertIn("uniffi.toml", task)
+        self.assertIn("outputs.dir(bindingsDir)", task)
+
     def test_every_abi_must_have_both_libraries(self):
         from release_bindings import libraries
         with tempfile.TemporaryDirectory() as tmp:

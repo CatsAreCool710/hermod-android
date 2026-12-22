@@ -152,7 +152,7 @@ val buildEngineTasks = engineAbis.map { (abi, triple) ->
         environment("ANDROID_NDK_HOME", ndk)
         val args = mutableListOf(
             "cargo", "ndk", "-t", abi, "-P", "31", "-o", jniLibsDir.asFile.path,
-            "build", "-p", "hermod-mobile", "--release",
+            "build", "--locked", "-p", "hermod-mobile", "--release",
         )
         if (OperatingSystem.current().isWindows) {
             // On Windows, SQLCipher's OpenSSL is configured by MSYS2's perl and make, whose shell
@@ -188,8 +188,16 @@ val generateBindings = tasks.register<Exec>("generateEngineBindings") {
     dependsOn(buildEngineTasks)
     workingDir = engineDir
     val library = jniLibsDir.file("arm64-v8a/libhermod_mobile.so").asFile.path
+    // The ABI tasks always consult Cargo, including for build-script and
+    // toolchain changes. Reuse Kotlin only when its actual inputs match.
+    inputs.file(library)
+    inputs.files(engineDir.resolve("Cargo.toml"), engineDir.resolve("Cargo.lock"))
+    inputs.dir(engineDir.resolve("crates/hermod-bindgen"))
+    inputs.file(engineDir.resolve("crates/hermod-mobile/Cargo.toml"))
+    inputs.files(fileTree(engineDir.resolve("crates/hermod-mobile")) { include("**/uniffi.toml") })
+    outputs.dir(bindingsDir)
     commandLine(
-        "cargo", "run", "-q", "-p", "hermod-mobile", "--features", "bindgen", "--bin", "uniffi-bindgen", "--",
+        "cargo", "run", "--locked", "-q", "-p", "hermod-bindgen", "--features", "bindgen", "--bin", "uniffi-bindgen", "--",
         "generate", "--library", library, "--language", "kotlin", "--no-format",
         "--out-dir", bindingsDir.get().asFile.path,
     )

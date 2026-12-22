@@ -14,14 +14,7 @@ runs:
       with:
         tool: cargo-ndk
 
-    # The bindings are written by a uniffi-bindgen built for the runner itself, which builds the
-    # engine for Linux: its audio (cpal) needs ALSA's headers there.
-    - name: Install ALSA's headers
-      shell: bash
-      run: |
-        sudo apt-get update -q
-        sudo apt-get install -q -y --no-install-recommends libasound2-dev pkg-config
-
+    # The host generator reads the Android library without linking the engine.
     # The NDK version is the app's ndkVersion, so the engine and the app are built with the same one.
     - name: Install the NDK
       shell: bash
