@@ -40,8 +40,10 @@ The login screen has, from top to bottom:
   devices.
 - **Log in**.
 - **Log in with your browser**: see below.
-- **Log in with a link**: a login link from another device, pasted into
-  **Login link**, or **Scan a login QR code**.
+- **Open a Hermod link** takes a pasted login, invitation, channel or
+  contact link. Choose **Open link** or **Scan a Hermod QR code**.
+  A login QR code from another device logs you in. An invitation opens
+  sign-up. Log in to review a contact or channel link before accepting.
 - **Create an account**: see below.
 - **About Hermod**: the version, what "very experimental" means, and the
   licenses.
@@ -101,7 +103,10 @@ another name."
 
 ### Invite links from elsewhere
 
-Opening a `hermod://invite` link from another app or a web page opens
+Shared invitations normally start with HTTPS. Tap **Open in Hermod** on
+the page, share a message containing the link to Hermod, or paste or scan
+it under **Open a Hermod link**. A server without pages uses an app link
+starting with `hermod://invite`. In either case Hermod opens
 **Create an account** with the invite filled in, and says which server
 it is for. The **Invite code or link** box takes a pasted or scanned
 link too, not only the code. If you're logged in, Hermod says to log out

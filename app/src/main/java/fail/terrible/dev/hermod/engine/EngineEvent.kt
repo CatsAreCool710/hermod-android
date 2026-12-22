@@ -68,7 +68,7 @@ sealed interface EngineEvent {
     data class Audience(val audience: AudienceInfo) : EngineEvent
     /** A channel's link, to share. */
     /** A new invite link to a channel, once: it can't be shown again. Never logged. */
-    class ChannelLink(val channel: String, val link: String, val private: Boolean, val about: String = "") : EngineEvent {
+    class ChannelLink(val channel: String, val link: String, val private: Boolean, val about: String = "", val appLink: String? = null) : EngineEvent {
         override fun toString() = "ChannelLink($channel)"
     }
     /** A channel's open invite links, and the lines that say them. */
@@ -211,7 +211,7 @@ sealed interface EngineEvent {
                 "Vox" -> Vox(body.jsonPrimitive.booleanOrNull ?: false)
                 "ServerName" -> ServerName((body as? JsonPrimitive)?.contentOrNull)
                 "Audience" -> Audience(json.decodeFromJsonElement<AudienceInfo>(body))
-                "ChannelLink" -> json.decodeFromJsonElement<ChannelLinkBody>(body).let { ChannelLink(it.channel, it.link, it.private, it.about) }
+                "ChannelLink" -> json.decodeFromJsonElement<ChannelLinkBody>(body).let { ChannelLink(it.channel, it.link, it.private, it.about, it.appLink) }
                 "ChannelLinks" -> json.decodeFromJsonElement<ChannelLinksBody>(body).let { ChannelLinks(it.channel, it.links, it.lines) }
                 "PublicChannels" -> json.decodeFromJsonElement<PublicChannelsBody>(body).let { PublicChannels(it.domain, it.channels, it.lines) }
                 "JoinRequests" -> json.decodeFromJsonElement<JoinRequestsBody>(body).let { JoinRequests(it.channel, it.waiting, it.lines, it.asked) }
@@ -702,7 +702,7 @@ data class Hearer(
 )
 
 @Serializable
-private data class ChannelLinkBody(val channel: String, val link: String, val private: Boolean = false, val about: String = "")
+private class ChannelLinkBody(val channel: String, val link: String, val private: Boolean = false, val about: String = "", @SerialName("app_link") val appLink: String? = null)
 
 @Serializable
 private data class ChannelLinksBody(val channel: String, val links: List<TicketInfo> = emptyList(), val lines: List<String> = emptyList())

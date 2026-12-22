@@ -87,6 +87,7 @@ internal fun InviteLinkDialog(state: ConnectionState, channel: String, name: Str
                 about = link.about.ifEmpty { stringResource(if (link.private) R.string.link_private_about else R.string.link_public_about) },
                 link = link.link,
                 secret = link.private,
+                appLink = link.appLink,
                 shareable = true,
                 onDismiss = close,
             )

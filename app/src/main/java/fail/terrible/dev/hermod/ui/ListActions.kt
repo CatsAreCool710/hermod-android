@@ -324,7 +324,7 @@ KitDialog(
     onDismiss = onDismiss,
     confirm = DialogAction(stringResource(R.string.join_link_button), blockedBy = needed.takeIf { link.isBlank() }) {
         // Channel and contact links: the engine asks first, naming the channel's kind and maker.
-        if (JoinRules.asksFirst(link)) Connection.askJoinLink(link) else Connection.joinLink(link)
+        if (InviteLink.isLink(link)) Connection.openInvite(link.trim()) else Connection.askJoinLink(link)
         onDismiss()
     },
     contentTakesFocus = true,
@@ -416,7 +416,7 @@ private fun JoinChannelDialog(state: ConnectionState, onDismiss: () -> Unit) {
                 title = stringResource(R.string.add_channel_title),
                 onDismiss = onDismiss,
                 confirm = DialogAction(stringResource(R.string.add_channel_button), blockedBy = needed.takeIf { name.isBlank() }) {
-                    if (name.trim().startsWith("hermod:", ignoreCase = true)) Connection.askJoinLink(name)
+                    if (JoinRules.asksFirst(name) || name.trim().startsWith("hermod:", ignoreCase = true)) Connection.askJoinLink(name)
                     else Connection.addChannel(name.trim())
                     onDismiss()
                 },

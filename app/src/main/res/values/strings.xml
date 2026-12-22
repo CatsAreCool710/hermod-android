@@ -63,10 +63,10 @@
     <string name="login_button">Log in</string>
     <string name="login_needs_address">Type your address first.</string>
     <string name="login_needs_password">Type your password first.</string>
-    <string name="login_link_heading">Log in with a link</string>
-    <string name="login_link">Login link</string>
-    <string name="login_link_button">Log in with the link</string>
-    <string name="login_needs_link">Paste the login link first.</string>
+    <string name="login_link_heading">Open a Hermod link</string>
+    <string name="login_link">Login, invite, channel or contact link</string>
+    <string name="login_link_button">Open link</string>
+    <string name="login_needs_link">Paste a Hermod link first.</string>
     <string name="login_browser_button">Log in with your browser</string>
     <string name="login_browser_about">Log in on your server\'s web page, with a passkey, a password manager or two-step verification.</string>
     <string name="login_browser_starting">Getting a login code from the server…</string>

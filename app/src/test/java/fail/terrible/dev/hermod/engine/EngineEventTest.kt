@@ -10,6 +10,14 @@ import org.junit.Test
 /** The engine's events, as hermod-core writes them for the control socket. */
 class EngineEventTest {
     @Test
+    fun onePrivateTicketOffersBothCopyActions() {
+        val link = EngineEvent.parse("""{"ChannelLink":{"channel":"Den","private":true,"link":"https://example.org/open#channel/example.org/Den?k=test","app_link":"hermod://channel/example.org/Den#test"}}""") as EngineEvent.ChannelLink
+        assertTrue(link.link.startsWith("https://"))
+        assertTrue(link.appLink!!.startsWith("hermod://"))
+        assertTrue(!link.toString().contains("test"))
+    }
+
+    @Test
     fun resendKeepsOnlyTheAddressInTheOpenForm() {
         val draft = fail.terrible.dev.hermod.ui.EmailEdit("kim@example.org").enteredCode("1")
         assertTrue(!draft.complete)

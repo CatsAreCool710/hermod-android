@@ -216,7 +216,7 @@ data class ConnectionState(
         override fun toString() = "LoginLinkInfo"
     }
 
-    class ChannelLinkInfo(val channel: String, val link: String, val private: Boolean, val about: String = "") {
+    class ChannelLinkInfo(val channel: String, val link: String, val private: Boolean, val about: String = "", val appLink: String? = null) {
         override fun toString() = "ChannelLinkInfo($channel)"
     }
 
@@ -1208,7 +1208,7 @@ object Connection {
                 is EngineEvent.ServerName -> s.copy(serverName = event.name)
                 is EngineEvent.ServerTalkLimit -> s.copy(serverTalk = event.seconds)
                 is EngineEvent.Audience -> s.copy(audience = event.audience)
-                is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private, event.about))
+                is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private, event.about, event.appLink))
                 is EngineEvent.ChannelLinks -> s.copy(channelLinks = s.channelLinks + (event.channel to event))
                 is EngineEvent.PublicChannels -> s.copy(publicList = event)
                 is EngineEvent.JoinRequests -> s.copy(joinRequests = s.joinRequests + (event.channel to event))

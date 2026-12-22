@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Share, scan and open HTTPS links. Send a text containing a link to Hermod through Android sharing. Private channels also offer Copy app link.
+
 - Keep Hermod's echo cancellation paired with the current session's audio when other sounds are previewed.
 
 - Keep quiet passages in recordings and use speaker playback to count a message as heard. A delayed live voice no longer makes other speakers or later turns wait longer.

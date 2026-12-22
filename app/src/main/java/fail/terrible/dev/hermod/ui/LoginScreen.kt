@@ -225,6 +225,20 @@ private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
         },
     )
 
+    val held = stringResource(R.string.shared_link_held)
+    val feedback = fail.terrible.dev.hermod.ui.kit.LocalFeedback.current
+    fun openLink(value: String) {
+        problem = null
+        val text = value.trim()
+        when {
+            InviteLink.isLink(text) -> Connection.openInvite(text)
+            JoinRules.asksFirst(text) -> {
+                Connection.askJoinLinkWhenIn(text)
+                feedback(held)
+            }
+            else -> Connection.logInWithLink(context, text, stay)
+        }
+    }
     Heading(stringResource(R.string.login_link_heading))
     KitField(
         value = link,
@@ -239,14 +253,13 @@ private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
             if (link.isBlank()) {
                 problem = needsLink
             } else {
-                problem = null
-                Connection.logInWithLink(context, link.trim(), stay)
+                openLink(link)
                 link = ""
             }
         },
     )
     // A login link as a QR code, from another device's account page: logs in once scanned.
-    val scan = rememberQrScanner { scanned -> problem = null; Connection.logInWithLink(context, scanned.trim(), stay) }
+    val scan = rememberQrScanner { scanned -> openLink(scanned) }
     KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.login_scan), onClick = scan)
 
     Heading(stringResource(R.string.signup_heading))

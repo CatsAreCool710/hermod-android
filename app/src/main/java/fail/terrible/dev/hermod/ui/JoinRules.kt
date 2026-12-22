@@ -92,6 +92,21 @@ object JoinRules {
      */
     fun asksFirst(link: String): Boolean {
         val l = link.trim()
-        return JOIN_HOSTS.any { l.startsWith("hermod://$it/", ignoreCase = true) }
+        val fragment = webFragment(l)
+        return JOIN_HOSTS.any { l.startsWith("hermod://$it/", ignoreCase = true) ||
+            fragment?.startsWith("$it/") == true }
     }
+
+    /** This is a routing check. Rust parses and confirms the account or channel. */
+    fun webFragment(link: String): String? {
+        val uri = runCatching { java.net.URI(link) }.getOrNull() ?: return null
+        if (!uri.scheme.equals("https", ignoreCase = true) || uri.host == null ||
+            uri.rawUserInfo != null || uri.rawPath != "/open" || uri.rawQuery != null) return null
+        return uri.rawFragment
+    }
+
+    /** Pick the first shareable link, never a login token, from the Android share sheet. */
+    fun sharedLink(text: String): String? = text.splitToSequence(Regex("\\s+"))
+        .map { it.trim('<', '>', '"', '\'', '(', ')', '[', ']', ',', ';', '.') }
+        .firstOrNull { asksFirst(it) || (InviteLink.isLink(it) && InviteLink.parse(it) != null) }
 }

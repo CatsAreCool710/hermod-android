@@ -437,6 +437,21 @@ you it is waiting. Ask for another link or try the name again later.
 **Make link** shows the link once, as a link and a QR code, with what it
 does. A public channel's link is shown at once, with no questions.
 
+With web pages on, invitations, contacts and channels have web links.
+The QR code and **Share** use that form. The page sees the visitor's IP
+address and browser history may retain the link. When the link goes
+straight to the app, Hermod reads it without visiting the web page.
+
+For a private channel, **Copy web link** comes first. Whoever runs your
+server could change the page and use this link to join. Choose **Copy
+app link** and paste it into Hermod to avoid the web page. Both forms
+use one ticket. When the server has no pages you get only the app link.
+
+You can share a text message containing a link to Hermod. It takes the
+first supported invite, contact or channel link and asks before joining
+or sending a request. If needed, log in to review it. A login link
+is never offered through text sharing.
+
 **Invite links…** lists the channel's open links, each with **Revoke**;
 its Admins and Owners see everyone's, and have **Revoke all**. Hermod
 asks first. Those who joined with a link stay.
