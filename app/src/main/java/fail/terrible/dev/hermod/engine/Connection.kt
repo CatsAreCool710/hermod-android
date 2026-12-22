@@ -338,6 +338,13 @@ object Connection {
 
     /** The browser login's codes and steps; [LoginScreen] shows them. */
     val browserLogin = BrowserLoginFlow(
+        resolve = { input ->
+            val found = uniffi.hermod_mobile.loginServer(input)
+            BrowserLoginFlow.Server(found.address, found.websocket, found.webLogin)
+        },
+        open = { server, create ->
+            EngineCode(uniffi.hermod_mobile.BrowserLogin.open(server.socket, server.address, "Hermod for Android", create))
+        },
         begin = { server, address -> EngineCode(uniffi.hermod_mobile.BrowserLogin.start(server, address, "Hermod for Android")) },
         logIn = { code, address, server, stay ->
             appContext?.let { start(it, address, server, LoginSecret.Browser((code as EngineCode).login), stay, keepTrying = false) }
@@ -346,6 +353,8 @@ object Connection {
     )
 
     private class EngineCode(val login: uniffi.hermod_mobile.BrowserLogin) : BrowserLoginFlow.Code {
+        override val approvedAddress: String get() = login.approvedAddress()
+        override fun receive(uri: String) = login.receive(uri)
         override val userCode: String get() = login.userCode()
         override val page: String get() = login.page()
         override val expiresInSeconds: Long get() = login.expiresInSeconds().toLong()
@@ -354,18 +363,18 @@ object Connection {
         override fun toString() = "EngineCode"
     }
 
-    /** Starts a browser login for [address]: the screen shows its code and opens its page. */
-    fun logInWithBrowser(context: Context, address: String, server: String, stayLoggedIn: Boolean) {
+    /** Discover first, so a network error never asks the person for a password. */
+    fun logInWithBrowser(context: Context, input: String, stay: Boolean, create: Boolean, device: Boolean) {
         appContext = context.applicationContext
-        browserLogin.start(address, server, stayLoggedIn)
+        browserLogin.startPage(input, stay, create, device)
     }
 
     /**
      * Makes an account and logs in to it: with an invitation's code or link when the server asks
      * for one, and a note for its admins when they approve new accounts.
      */
-    fun signUp(context: Context, address: String, server: String, password: String, invite: String?, note: String) =
-        start(context, address, server, LoginSecret.Signup(password, invite?.trim()?.ifEmpty { null }, note.trim()), stayLoggedIn = true, keepTrying = false)
+    fun signUp(context: Context, address: String, server: String, password: String, invite: String?, note: String, stay: Boolean = true) =
+        start(context, address, server, LoginSecret.Signup(password, invite?.trim()?.ifEmpty { null }, note.trim()), stayLoggedIn = stay, keepTrying = false)
 
     /** Confirm a lock through the same speech output as the other talk announcements. */
     fun announceTalkLock() {

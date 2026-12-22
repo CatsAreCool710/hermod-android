@@ -109,6 +109,12 @@ class MainActivity : ComponentActivity() {
         val data = intent.data
         val link = consumeLink(intent, fresh)
         if (!fresh) return
+        if (!shared && data?.scheme == "fail.terrible.dev.hermod") {
+            if (intent.action != Intent.ACTION_VIEW || link == null || !Connection.browserLogin.receive(link)) {
+                linkNotice = R.string.browser_return_expired
+            }
+            return
+        }
         when {
             link == null -> if (shared) linkNotice = R.string.shared_link_invalid
             !shared && data?.scheme == "hermod" && data.host == "login" -> Connection.offerLoginLink(link)
@@ -136,6 +142,10 @@ class MainActivity : ComponentActivity() {
         // An invitation opened while logged in is for a new account: dropped, saying so.
         val openedInvite by Connection.openedInvite.collectAsStateWithLifecycle()
         val tell = LocalFeedback.current
+        val signedIn = stringResource(R.string.browser_signed_in, state.address)
+        LaunchedEffect(state.phase) {
+            if (state.phase == ConnectionState.Phase.CONNECTED) tell(signedIn)
+        }
         linkNotice?.let { id ->
             val message = stringResource(id)
             LaunchedEffect(message) {
@@ -276,7 +286,13 @@ internal fun consumeLink(intent: Intent, fresh: Boolean): String? {
     val data = intent.data
     val plain = intent.type == "text/plain"
     intent.data = null
-    if (!shared) return if (fresh) data?.toString() else null
+    if (!shared) {
+        if (data?.scheme == "fail.terrible.dev.hermod") {
+            intent.replaceExtras(null as Bundle?)
+            intent.clipData = null
+        }
+        return if (fresh) data?.toString() else null
+    }
     val text = if (fresh && plain) intent.getCharSequenceExtra(Intent.EXTRA_TEXT) else null
     intent.replaceExtras(null as Bundle?)
     intent.clipData = null

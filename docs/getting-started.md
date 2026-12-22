@@ -28,46 +28,25 @@ Setup checklist."
 
 ## Logging in
 
-The login screen has, from top to bottom:
-
-- **Address**: your whole address, such as kim@example.org.
-- **Password**.
-- **Server**: leave it empty. Hermod finds the server from your
-  address. Fill it in only if your server's Admin says to.
-- **Stay logged in**: on to start with. Hermod then logs in by itself
-  whenever it starts. Your password is never saved; the engine keeps a
-  login for this phone instead, which you can log out from any of your
-  devices.
-- **Log in**.
-- **Log in with your browser**: see below.
-- **Open a Hermod link** takes a pasted login, invitation, channel or
-  contact link. Choose **Open link** or **Scan a Hermod QR code**.
-  A login QR code from another device logs you in. An invitation opens
-  sign-up. Log in to review a contact or channel link before accepting.
-- **Create an account**: see below.
-- **About Hermod**: the version, what "very experimental" means, and the
-  licenses.
-
-If logging in fails, the reason is shown above the fields, such as a wrong
-password or a server that cannot be found.
+Enter your server in **Server, like example.org**. A full Hermod address
+works too. For `kim@example.org` the page fills in Kim's name.
+**Stay logged in** starts on. Choose **Log in** or **Create an account**.
+You can also open a link or scan a QR code from this screen.
 
 ### Logging in with your browser
 
-This logs in on your server's own web page, where passkeys, password
-managers and two-step verification all work. Type your address first, then
-choose **Log in with your browser**.
+The server's page opens in a Custom Tab or your ordinary browser. Use a
+password manager, a password or a passkey. Check the name and permissions
+on the **Allow** page. After approval Hermod announces the account.
+**Open the page again** reopens the current request. **Cancel** ends it.
+Choose **Use a code on another device** to approve a login there instead.
 
-Hermod gets a code from the server, opens the server's login page in
-your browser, and shows **Your code**, such as BCDF-GHJK. Log in on the
-page, check that it shows the same code, and approve it. Hermod then logs in by itself. The code works for
-a few minutes; the screen says how many.
+The browser checks your password locally. The operator supplies the
+script and could change it to collect a password. A new device still
+needs another device or the recovery key to open your messages.
 
-If the browser didn't open, or you closed it, choose **Open the login page
-again**. If no browser can open it, the screen shows the page's address to
-open on any other device. **Cancel** stops waiting.
-
-When Stay logged in was off, Hermod asks once the code is approved
-whether to stay logged in on this phone.
+If the server advertises no web pages, Hermod shows its own forms.
+A discovery failure leaves you free to try again.
 
 ### Two-step verification
 
@@ -77,7 +56,11 @@ page asks for it instead.
 
 ### Creating an account
 
-**Create an account** asks for the address you want, a password, an invite
+On the web page, follow any rules and email verification steps, then
+choose **Allow** to continue into Hermod. If an Admin needs to approve
+the request, Hermod says so and returns to the server box.
+
+For an invitation or a server without web pages, the app asks for the address you want, a password, an invite
 code or link if the server needs one (or **Scan a QR code** for the
 invite's QR code), and a note for the server's Admins, for servers where
 Admins approve new accounts. **Back to log in** returns to the login form.
@@ -217,4 +200,4 @@ Hermod until you open it again. You stay logged in.
 
 When creating an account, check **I agree to the server's rules** after reading any rules. If asked for your email, enter the address even with an invite. Paste the six-digit code within 15 minutes. Five wrong tries end it. Choose **Send again** after a minute if necessary. The account expires after 24 hours without verification.
 
-For **Forgot password**, enter your Hermod address first. Type the verified email address again and enter the code and any required authenticator or backup code. Set and confirm the new password. The wait is normally an hour. A device already logged in can cancel the reset or approve it sooner. Other sessions end when the password changes. Passkeys and two-step verification stay in place. To get keys back, use another device or recovery words. Starting over changes the keys and contacts must accept them again.
+For servers with web pages, use password reset in the browser. In the app form, for **Forgot password**, enter your Hermod address first. Type the verified email address again and enter the code and any required authenticator or backup code. Set and confirm the new password. The wait is normally an hour. A device already logged in can cancel the reset or approve it sooner. Other sessions end when the password changes. Passkeys and two-step verification stay in place. To get keys back, use another device or recovery words. Starting over changes the keys and contacts must accept them again.

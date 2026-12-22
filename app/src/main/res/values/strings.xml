@@ -18,7 +18,7 @@
     <string name="about_guide">User guide</string>
     <string name="about_report">Report a problem</string>
     <string name="about_source">Source code</string>
-    <string name="about_no_browser">No browser could open the page. Open %1$s in a browser on any device.</string>
+    <string name="about_no_browser">No browser could open the page. Try again or use a code on another device.</string>
     <string name="licenses_title">Licenses</string>
     <string name="licenses_about">Hermod for Android and the work it includes, each with its license. Choose one to read it.</string>
     <string name="license_apache">Apache License 2.0</string>
@@ -52,6 +52,12 @@
     <string name="notification_open_once_title">Open Hermod once</string>
     <string name="notification_open_once">Hermod connected after the phone restarted. Android may keep incoming voice silent until you open Hermod once.</string>
     <!-- Logging in -->
+    <string name="login_first_server">Server, like example.org</string>
+    <string name="login_first_hint">You can also enter a full address like kim@example.org.</string>
+    <string name="login_needs_server">Enter a server or your Hermod address.</string>
+    <string name="login_device_code">Use a code on another device</string>
+    <string name="browser_return_expired">This browser request is no longer open. Start again in Hermod.</string>
+    <string name="browser_signed_in">Logged in as %1$s.</string>
     <string name="login_heading">Log in</string>
     <string name="login_address">Address</string>
     <string name="login_address_hint">Such as kim@example.org</string>
@@ -69,15 +75,15 @@
     <string name="login_needs_link">Paste a Hermod link first.</string>
     <string name="login_browser_button">Log in with your browser</string>
     <string name="login_browser_about">Log in on your server\'s web page, with a passkey, a password manager or two-step verification.</string>
-    <string name="login_browser_starting">Getting a login code from the server…</string>
+    <string name="login_browser_starting">Finding the server and opening its page…</string>
     <string name="login_browser_code">Your code</string>
     <plurals name="login_browser_explain">
         <item quantity="one">Log in on the page that opened in your browser. Check that it shows this same code, then approve it. The code works for %1$d minute.</item>
         <item quantity="other">Log in on the page that opened in your browser. Check that it shows this same code, then approve it. The code works for %1$d minutes.</item>
     </plurals>
-    <string name="login_browser_waiting">Waiting for you to approve the code in your browser.</string>
-    <string name="login_browser_open">Open the login page again</string>
-    <string name="login_browser_no_browser">No browser could open the page. Open %1$s in a browser on any device.</string>
+    <string name="login_browser_waiting">Waiting for approval. Finish in the browser to return to Hermod.</string>
+    <string name="login_browser_open">Open the page again</string>
+    <string name="login_browser_no_browser">No browser could open the page. Try again or use a code on another device.</string>
     <string name="login_browser_stay_title">Stay logged in?</string>
     <string name="login_browser_stay_body">Stay logged in on this phone, so Hermod logs in by itself next time?</string>
     <string name="login_browser_stay_yes">Stay logged in</string>

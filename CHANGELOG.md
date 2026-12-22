@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Start with the server and use a Custom Tab for login and sign-up. Return to the approved profile, with device codes and forms for servers without web pages still available.
+
 - Share, scan and open HTTPS links. Send a text containing a link to Hermod through Android sharing. Private channels also offer Copy app link.
 
 - Keep Hermod's echo cancellation paired with the current session's audio when other sounds are previewed.

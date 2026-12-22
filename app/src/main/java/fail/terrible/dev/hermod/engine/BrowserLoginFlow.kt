@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Logging in through the browser, as the desktop does: the server gives a code, the person opens
- * its page, logs in there (a passkey, a password manager, two-step verification) and approves the
- * same code, and Hermod logs in with what the engine got. The token never reaches the app.
+ * Discovery chooses the native forms or a browser. A browser may return through the app
+ * callback, or a person can approve a device code elsewhere. The login token and PKCE
+ * verifier stay in the engine.
  *
  * The engine's calls block, so [work] runs them off the main thread; tests run them at once.
  * When Stay logged in was off, the person is asked once the code is approved, since the browser's
@@ -20,9 +20,15 @@ class BrowserLoginFlow(
     private val begin: (server: String, address: String) -> Code,
     private val logIn: (code: Code, address: String, server: String, stay: Boolean) -> Unit,
     private val work: (() -> Unit) -> Unit,
+    private val resolve: (String) -> Server = { error("Discovery unavailable") },
+    private val open: (Server, Boolean) -> Code = { _, _ -> error("Browser unavailable") },
 ) {
     /** One code from the server, as [uniffi.hermod_mobile.BrowserLogin] gives it. */
+    data class Server(val address: String, val socket: String, val web: Boolean)
+
     interface Code {
+        val approvedAddress: String get() = ""
+        fun receive(uri: String): Boolean = false
         val userCode: String
         val page: String
         val expiresInSeconds: Long
@@ -34,7 +40,11 @@ class BrowserLoginFlow(
     sealed interface Step {
         data object Idle : Step
         data object Starting : Step
-        data class Waiting(val userCode: String, val page: String, val minutes: Long) : Step
+        data class Waiting(val userCode: String, val page: String, val minutes: Long) : Step {
+            override fun toString() = "Waiting"
+        }
+        data class Native(val server: Server, val create: Boolean) : Step
+        data class Pending(val message: String) : Step
         data object AskStay : Step
         data class Failed(val message: String) : Step
     }
@@ -42,54 +52,75 @@ class BrowserLoginFlow(
     private val mutableStep = MutableStateFlow<Step>(Step.Idle)
     val step: StateFlow<Step> = mutableStep.asStateFlow()
 
+    // Recreating the screen must not reopen a tab that the user just left.
+    private var opened = false
+
+    @Synchronized
+    fun takePage(step: Step.Waiting): Boolean {
+        if (opened || step !== mutableStep.value) return false
+        opened = true
+        return true
+    }
+
     private var generation = 0
     private var code: Code? = null
     private var address = ""
     private var server = ""
 
-    /** Gets a code for [address] and waits for it to be approved. */
-    @Synchronized
-    fun start(address: String, server: String, stay: Boolean) {
-        code?.cancel()
-        val mine = ++generation
-        this.address = address
-        this.server = server
-        code = null
-        mutableStep.value = Step.Starting
+    /** Device codes remain available as a fallback. */
+    fun start(address: String, server: String, stay: Boolean) =
+        run(stay, create = false, device = true) { Server(address, server, true) }
+
+    fun startPage(input: String, stay: Boolean, create: Boolean, device: Boolean) =
+        run(stay, create, device) { resolve(input) }
+
+    private fun run(stay: Boolean, create: Boolean, device: Boolean, find: () -> Server) {
+        val mine = synchronized(this) {
+            cancel()
+            mutableStep.value = Step.Starting
+            generation
+        }
         work {
-            val got = try {
-                begin(server, address)
-            } catch (e: Exception) {
-                fail(mine, e)
-                return@work
-            }
-            if (!keep(mine, got)) return@work
-            mutableStep.value = Step.Waiting(got.userCode, got.page, (got.expiresInSeconds + 59) / 60)
             try {
+                val found = find()
+                synchronized(this) {
+                    if (mine != generation) return@work
+                    if (!found.web) {
+                        mutableStep.value = Step.Native(found, create)
+                        return@work
+                    }
+                }
+                val got = if (device) begin(found.socket, found.address) else open(found, create)
+                synchronized(this) {
+                    if (mine != generation) {
+                        got.cancel()
+                        return@work
+                    }
+                    opened = false
+                    code = got
+                    address = found.address
+                    server = found.socket
+                    mutableStep.value = Step.Waiting(got.userCode, got.page, (got.expiresInSeconds + 59) / 60)
+                }
                 got.finish()
+                approved(mine, got, stay)
             } catch (e: Exception) {
                 fail(mine, e)
-                return@work
             }
-            approved(mine, got, stay)
         }
     }
 
     @Synchronized
-    private fun keep(mine: Int, got: Code): Boolean {
-        if (mine != generation) {
-            got.cancel()
-            return false
-        }
-        code = got
-        return true
-    }
+    fun receive(uri: String): Boolean = mutableStep.value is Step.Waiting && code?.receive(uri) == true
 
     @Synchronized
     private fun fail(mine: Int, e: Exception) {
         if (mine != generation) return
         code = null
-        mutableStep.value = Step.Failed(e.message?.trim().orEmpty().ifEmpty { "The browser login failed." })
+        val message = (e as? uniffi.hermod_mobile.MobileException.Login)?.v1 ?: e.message?.trim().orEmpty()
+        mutableStep.value = if (e is uniffi.hermod_mobile.MobileException.Pending) {
+            Step.Pending(e.v1)
+        } else Step.Failed(message.ifEmpty { "The browser login failed." })
     }
 
     @Synchronized
@@ -114,7 +145,7 @@ class BrowserLoginFlow(
         code = null
         generation++
         mutableStep.value = Step.Idle
-        logIn(got, address, server, stay)
+        logIn(got, got.approvedAddress.ifEmpty { address }, server, stay)
     }
 
     /** Stops waiting, or puts a failure away: back to the login form. */
