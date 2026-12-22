@@ -15,6 +15,10 @@ import org.junit.Test
 class MainTabsTest {
     @Test
     fun peopleListsExcludeSelfEchoAndDuplicates() {
+        assertEquals(
+            listOf("Sam@example.net", "Sam@example.org"),
+            peopleToOffer(listOf("Kim", "Sam", "sam@example.org", "Sam@example.net"), "kim@example.org"),
+        )
         val names = listOf("Sam@example.net", "Ana@example.org", "ana@example.org", "Kim@example.org", "echo")
         assertEquals(listOf("Ana@example.org", "Sam@example.net"), peopleToOffer(names, "kim@example.org"))
     }

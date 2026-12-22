@@ -350,7 +350,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                 ListFilter.filter(state.contacts, show, { it.target }, ListFilter::online, state.open, { ListFilter.waiting(it.target, state.missed, state.unread) }).map {
                     Row(
                         it.target, ConversationRows.contactName(res, it, state.address.substringAfter('@', "").ifEmpty { null }),
-                        ConversationRows.contact(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0),
+                        ConversationRows.contact(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0, state.address),
                         it.pinned, it.localPinned,
                     )
                 }

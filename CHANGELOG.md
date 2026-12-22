@@ -4,6 +4,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ## [0.1.0] Unreleased
 
+- Use a name to add or invite someone on your server. TalkBack and the lists omit the local domain in everyday use and keep the full address for verification, blocking and reports.
+
 - Keep Hermod's echo cancellation paired with the current session's audio when other sounds are previewed.
 
 - Keep quiet passages in recordings and use speaker playback to count a message as heard. A delayed live voice no longer makes other speakers or later turns wait longer.

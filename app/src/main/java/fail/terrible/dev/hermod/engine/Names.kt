@@ -8,6 +8,24 @@ package fail.terrible.dev.hermod.engine
  * form refuses a name before anything is sent and a lookup finds what someone typed.
  */
 object Names {
+    /** A bare name belongs to the signed-in account's server, even in a remote channel. */
+    fun fullAddress(typed: String, account: String): String {
+        val name = typed.trim()
+        val home = account.substringAfterLast('@', "")
+        return if (name.isEmpty() || '@' in name || home.isEmpty()) name else "$name@$home"
+    }
+
+    /** A label only. Commands, identity checks and reports keep the address. */
+    fun label(address: String, account: String): String {
+        val home = account.substringAfterLast('@', "")
+        val domain = address.substringAfterLast('@', "")
+        return if (domain.isNotEmpty() && !address.startsWith('@') && domain.equals(home, true)) {
+            address.substringBeforeLast('@')
+        } else {
+            address
+        }
+    }
+
     /** Why a server would refuse a name for an account or, with [channel], a channel. */
     enum class Problem { LEADING_DASH, RESERVED }
 

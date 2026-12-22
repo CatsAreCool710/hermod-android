@@ -89,6 +89,8 @@ class ConversationRowsTest {
             verified = true,
         )
         assertEquals("Kim", ConversationRows.contactName(res, kim))
+        assertEquals("kim, online, busy, driving, verified", ConversationRows.contact(res, kim, missed = 0, account = "sam@example.org"))
+        assertEquals("kim@example.org, online, busy, driving, verified", ConversationRows.contact(res, kim, missed = 0, account = "sam@example.net"))
         assertEquals("kim@example.org, online, busy, driving, verified", ConversationRows.contact(res, kim, missed = 0))
         assertEquals("request pending", ConversationRows.contact(res, Contact(name = "lee"), missed = 0))
         assertEquals("test contact, plays back what you say, 1 missed", ConversationRows.contact(res, Contact(name = "Echo"), missed = 1))

@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import fail.terrible.dev.hermod.R
 import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.Names
 import fail.terrible.dev.hermod.engine.ConnectionState
 import fail.terrible.dev.hermod.ui.kit.AskFirstButton
 import fail.terrible.dev.hermod.ui.kit.Choice
@@ -71,7 +72,7 @@ internal fun PrivacyPage(state: ConnectionState) {
         modifier = Modifier.fillMaxWidth(),
     )
     val (person, domain) = blockedOf(typed)
-    val shown = person ?: stringResource(R.string.privacy_everyone_on, domain.orEmpty())
+    val shown = person?.let { Names.fullAddress(it, state.address) } ?: stringResource(R.string.privacy_everyone_on, domain.orEmpty())
     AskFirstButton(
         icon = Icons.Filled.Block, label = stringResource(R.string.privacy_block),
         enabled = typed.isNotBlank(),

@@ -97,6 +97,10 @@ Each row has the conversation's name, then its details:
   contact request is still pending, and the same counts;
 - notifications muted, voice muted, or a volume other than 100%.
 
+For people on your server, the list and TalkBack leave out the server
+name. People on other servers keep theirs. Check the full address when
+verifying a contact, blocking someone or sending a report.
+
 Choose a row to open the conversation. Its actions, also on a long
 press, are **Mark as read and heard** and **Mark as unread** (see [read
 and heard on all your devices](#read-and-heard-on-all-your-devices)),
@@ -145,13 +149,17 @@ every tab, in this order:
   reserved for accounts are reserved for channels too, such as Admin or
   Staff: Hermod says "Invalid channel name: name cannot start with -."
   or "The name Admin is reserved. Choose another name."
-- **Join channel…** accepts a name or link and offers **Join with a link…**
+- **Join channel…** accepts a name like `General` on your server or
+  `#General@example.org` on another. It also takes a link and offers
+  **Join with a link…**
   for scanning and **Find public channels** for browsing.
   Choose **Join** for a public channel or **Ask to join** for a private
   one that takes requests. **Another server…** opens a directory by domain.
   If a directory has more than 500 channels, join by name.
-- **Add contact…**: by address. They get a contact request, and become a
-  contact when they accept.
+- **Add contact…** accepts `kim` on your server or `kim@example.org` on
+  another. They get a contact request and become a contact when they
+  accept. A bare name also means your server when inviting people or
+  choosing members, even in a channel hosted elsewhere.
 - **Listening…**, on the channel tabs: see [listening](#listening).
 - **Join channel… > Join with a link…** accepts a
   channel's invite link, a contact link, or an invitation to a server,

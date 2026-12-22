@@ -72,20 +72,25 @@ internal fun ReportDialog(
     onDismiss: () -> Unit,
 ) {
     val own = state.address.substringAfter('@', "")
-    val contact = person && state.contacts.any { it.name == who || Names.sameAddress(it.address, who) }
+    val subject = if (person) Names.fullAddress(who, state.address) else who
+    val subjectLabel = if (person) subject else name
+    val contact = person && state.contacts.any { Names.sameAddress(it.address, subject) }
     // The latest items from that person, or from anyone in a channel; the app's notes and your own left out.
-    val listed: List<HistoryItem> = remember(state.history, who) {
-        state.history.filter { !it.own && it.from.isNotEmpty() && (!person || it.from == who) }.takeLast(LISTED)
+    val listed: List<HistoryItem> = remember(state.history, subject) {
+        state.history.filter {
+            !it.own && it.from.isNotEmpty() &&
+                (!person || Names.sameAddress(Names.fullAddress(it.from, state.address), subject))
+        }.takeLast(LISTED)
     }
     var form by remember {
         mutableStateOf(
             ReportForm(
                 person = person,
-                who = who,
+                who = subject,
                 conversation = conversation,
                 category = ReportForm.firstCategory(person, contact),
                 picks = setOfNotNull(item),
-                other = if (person) ReportForm.otherServer(who, own) else null,
+                other = if (person) ReportForm.otherServer(subject, own) else null,
             ),
         )
     }
@@ -96,7 +101,7 @@ internal fun ReportDialog(
     }
     val tooLong = stringResource(R.string.report_note_too_long)
     KitDialog(
-        title = stringResource(R.string.report_title_to, name, own),
+        title = stringResource(R.string.report_title_to, subjectLabel, own),
         onDismiss = onDismiss,
         confirm = DialogAction(stringResource(R.string.report_review), blockedBy = tooLong.takeIf { form.tooLong }) {
             Connection.reviewReport(form.request())
@@ -105,8 +110,8 @@ internal fun ReportDialog(
     ) {
         Text(
             buildString {
-                append(if (person) stringResource(R.string.report_intro_person, name) else stringResource(R.string.report_intro_channel))
-                if (person && conversation?.kind == Target.Kind.CONTACT) append(' ').append(stringResource(R.string.report_intro_contact, name))
+                append(if (person) stringResource(R.string.report_intro_person, subjectLabel) else stringResource(R.string.report_intro_channel))
+                if (person && conversation?.kind == Target.Kind.CONTACT) append(' ').append(stringResource(R.string.report_intro_contact, subjectLabel))
                 append(' ').append(stringResource(R.string.report_intro_copy))
             },
         )
@@ -185,7 +190,7 @@ internal fun ReportDialog(
         }
         if (person) {
             SwitchRow(
-                label = stringResource(R.string.report_block, name),
+                label = stringResource(R.string.report_block, subjectLabel),
                 checked = form.block,
                 onCheckedChange = { form = form.copy(block = it) },
                 description = stringResource(R.string.report_block_about),

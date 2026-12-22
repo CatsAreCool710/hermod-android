@@ -152,13 +152,14 @@ private fun MenuItem(label: String, icon: ImageVector, close: () -> Unit, act: (
 
 @Composable
 fun ConversationActionDialog(action: ConversationAction, state: ConnectionState, target: Target, name: String, onDismiss: () -> Unit) {
+    val address = Names.fullAddress(state.contact(target)?.address?.ifEmpty { target.name } ?: target.name, state.address)
     when (action) {
         ConversationAction.WHO -> WhoDialog(state, target, name, onDismiss)
-        ConversationAction.VERIFY -> VerifyDialog(state, target.name, name, state.contact(target)?.verified ?: false, onDismiss = onDismiss)
+        ConversationAction.VERIFY -> VerifyDialog(state, target.name, address, state.contact(target)?.verified ?: false, onDismiss = onDismiss)
         ConversationAction.LINK -> InviteLinkDialog(state, target.name, name, (state.find(target) as? Channel)?.private ?: false, onDismiss)
         ConversationAction.LINKS -> ChannelLinksDialog(state, target.name, name, (state.find(target) as? Channel)?.level, onDismiss)
         ConversationAction.INVITE -> InvitePersonDialog(state, target, name, onDismiss)
-        ConversationAction.BLOCK -> BlockDialog(state.contact(target)?.address ?: target.name, name, onDismiss)
+        ConversationAction.BLOCK -> BlockDialog(address, onDismiss)
         ConversationAction.STAFF_REPORTS -> ChannelReportsDialog(state, target.name, name, onDismiss)
         ConversationAction.NICKNAME -> {
             val channel = state.find(target) as? Channel
@@ -184,7 +185,7 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
                         blockedBy = stringResource(R.string.field_needed).takeIf { who.isBlank() }) { selected = who.trim() },
                 ) {
                     KitButton(label = stringResource(R.string.report_whole_channel), onClick = { selected = "" })
-                    MemberPicker(state, target) { who = it }
+                    MemberPicker(state, target, full = true) { who = it }
                     KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.channel_admin_who), modifier = Modifier.fillMaxWidth())
                 }
             } else {
@@ -296,7 +297,7 @@ private fun WhoDialog(state: ConnectionState, target: Target, name: String, onDi
     verifying?.let { h ->
         // The newest list says whether they are verified now.
         val now = state.audience?.hearers?.firstOrNull { Names.sameAddress(it.address, h.address) } ?: h
-        VerifyDialog(state, h.address, h.displayName ?: h.address, now.verified, onChanged = { Connection.whoCanHear(target) }) {
+        VerifyDialog(state, h.address, h.address, now.verified, onChanged = { Connection.whoCanHear(target) }) {
             verifying = null
             Connection.whoCanHear(target)
         }
@@ -319,7 +320,7 @@ private fun WhoDialog(state: ConnectionState, target: Target, name: String, onDi
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(parts.joinToString(", "), modifier = Modifier.weight(1f))
-                        KitButton(icon = Icons.Filled.VerifiedUser, label = stringResource(R.string.who_verify, h.displayName ?: h.address), onClick = { verifying = h })
+                        KitButton(icon = Icons.Filled.VerifiedUser, label = stringResource(R.string.who_verify, h.address), onClick = { verifying = h })
                     }
                 }
                 if (a.strangers.isNotEmpty()) Text(stringResource(R.string.who_strangers, a.strangers.joinToString(", ")))
@@ -389,7 +390,8 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                 for (m in staff.staff) Text(stringResource(R.string.channel_staff_line, m.name, roleWord(m.level)))
             }
             val typed = who.trim()
-            val person = staff?.staff?.firstOrNull { it.name == typed || Names.sameAddress(it.address, typed) }
+            val address = Names.fullAddress(typed, state.address)
+            val person = staff?.staff?.firstOrNull { Names.sameAddress(it.address, address) }
             val theirs = person?.level
             // Nobody acts on someone above their own level; equals may.
             val notAbove = theirs == null || reaches(level, theirs)
@@ -404,7 +406,7 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                     // Only for invite-only channels: a public one is joined by its name, so a new key keeps nobody out.
                     if (about?.private == true && may(buildJsonObject { put("KickRekey", sample) })) {
                         AskFirstButton(icon = Icons.Filled.Key, label = stringResource(R.string.channel_admin_kick_rekey), enabled = enabled,
-                            question = stringResource(R.string.ask_kick_rekey, typed, channel), onConfirm = { moderate("KickRekey", typed) })
+                            question = stringResource(R.string.ask_kick_rekey, address, channel), onConfirm = { moderate("KickRekey", typed) })
                     }
                     if (may(buildJsonObject { put("Ban", sample) })) {
                         AskFirstButton(icon = Icons.Filled.Block, label = stringResource(R.string.channel_admin_ban), enabled = enabled,
@@ -424,7 +426,7 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                     }
                 }
                 val choosesStaff = may(buildJsonObject { put("Staff", buildJsonArray { add("x"); add(JsonNull) }) })
-                val highest = staffCeiling(level, theirs, about?.private != false, about?.on, person?.address ?: typed)
+                val highest = staffCeiling(level, theirs, about?.private != false, about?.on, person?.address ?: address)
                 if (choosesStaff && typed.isNotEmpty() && highest != null) {
                     RolePicker(stringResource(R.string.channel_role_of, typed), theirs, highest = highest) {
                         changing = typed to it
@@ -586,22 +588,22 @@ internal fun mayChangeLevel(mine: Role?, theirs: Role?): Boolean = when (mine) {
  * or kept. They aren't told.
  */
 @Composable
-internal fun BlockDialog(address: String, name: String, onDismiss: () -> Unit) {
+internal fun BlockDialog(address: String, onDismiss: () -> Unit) {
     val domain = address.substringAfter('@', "")
     var server by remember { mutableStateOf(false) }
     KitDialog(
-        title = stringResource(R.string.block_title, name),
+        title = stringResource(R.string.block_title, address),
         onDismiss = onDismiss,
         confirm = DialogAction(stringResource(R.string.privacy_block), destructive = true) {
             if (server) Connection.block(null, domain) else Connection.block(address, null)
             onDismiss()
         },
     ) {
-        Text(stringResource(R.string.block_about, name))
+        Text(stringResource(R.string.block_about, address))
         if (domain.isNotEmpty()) {
             RadioGroup(
                 listOf(
-                    Choice(false, stringResource(R.string.block_person, name)),
+                    Choice(false, stringResource(R.string.block_person, address)),
                     Choice(true, stringResource(R.string.privacy_everyone_on, domain), stringResource(R.string.block_server_about)),
                 ),
                 server,
@@ -638,24 +640,25 @@ private fun ChannelReportsDialog(state: ConnectionState, channel: String, name: 
 }
 
 internal fun peopleToOffer(names: List<String>, me: String): List<String> =
-    names.filter { it.isNotBlank() && !it.equals(me, true) && !it.substringBefore('@').equals("echo", true) }
+    names.map { Names.fullAddress(it, me) }.filter { it.isNotBlank() && !it.equals(me, true) && !it.substringBefore('@').equals("echo", true) }
         .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
 
 @Composable
-private fun PersonPicker(names: List<String>, me: String, pick: (String) -> Unit) {
+private fun PersonPicker(names: List<String>, me: String, full: Boolean = false, pick: (String) -> Unit) {
     val choices = peopleToOffer(names, me)
     if (choices.isEmpty()) return
     fail.terrible.dev.hermod.ui.kit.MenuButton(label = stringResource(R.string.pick_person)) { close ->
         for (person in choices) {
-            IconMenuItem(person, Icons.Filled.PersonAdd) { close(); pick(person) }
+            val label = if (full) person else Names.label(person, me)
+            IconMenuItem(label, Icons.Filled.PersonAdd) { close(); pick(label) }
         }
     }
 }
 
 @Composable
-private fun MemberPicker(state: ConnectionState, target: Target, pick: (String) -> Unit) {
+private fun MemberPicker(state: ConnectionState, target: Target, full: Boolean = false, pick: (String) -> Unit) {
     val audience = state.audience?.takeIf { it.conversation == target } ?: return
-    PersonPicker(audience.hearers.map { it.address } + audience.disconnected + audience.elsewhere, state.address, pick)
+    PersonPicker(audience.hearers.map { it.address } + audience.disconnected + audience.elsewhere, state.address, full, pick)
 }
 
 @Composable

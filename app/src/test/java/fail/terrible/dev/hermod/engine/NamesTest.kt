@@ -8,6 +8,19 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class NamesTest {
+    @Test
+    fun theSignedInAccountDeterminesWhichServerCanBeLeftOut() {
+        val account = "sam@example.org"
+        assertEquals("Kim@example.org", Names.fullAddress(" Kim ", account))
+        assertEquals("Kim@example.net", Names.fullAddress("Kim@example.net", account))
+        assertEquals("@example.net", Names.fullAddress("@example.net", account))
+        assertEquals("", Names.fullAddress(" ", account))
+        assertEquals("Kim", Names.label("Kim@EXAMPLE.ORG", account))
+        assertEquals("Kim@example.net", Names.label("Kim@example.net", account))
+        assertEquals("Kim@example.org", Names.label("Kim@example.org", ""))
+        assertEquals("@example.org", Names.label("@example.org", account))
+    }
+
     // Stands in for hermod-proto's reserved_name, which needs the engine's library.
     private val reserved = { name: String, _: Boolean -> name.equals("admin", ignoreCase = true) }
 

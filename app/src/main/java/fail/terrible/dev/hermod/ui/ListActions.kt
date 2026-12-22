@@ -223,14 +223,14 @@ private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDi
 }
 
 @Composable
-private fun BlockSender(row: String, address: String, name: String) {
+private fun BlockSender(row: String, address: String) {
     var open by remember(row, address) { mutableStateOf(false) }
     KitButton(
-        label = stringResource(R.string.block_request, name),
+        label = stringResource(R.string.block_request, address),
         modifier = Modifier.returnAfter(open),
         onClick = { open = true },
     )
-    if (open) BlockDialog(address, name) { open = false }
+    if (open) BlockDialog(address) { open = false }
 }
 
 /** Channel invitations and contact requests waiting, each with its answers. */
@@ -263,7 +263,7 @@ internal fun RequestsList(state: ConnectionState) {
                     description = stringResource(R.string.invitation_decline_named, i.channel),
                     onClick = { Connection.declineInvitation(i.id) },
                 )
-                BlockSender(i.id, i.from, i.from)
+                BlockSender(i.id, Names.fullAddress(i.from, state.address))
             }
         }
         SwitchRow(
@@ -275,7 +275,9 @@ internal fun RequestsList(state: ConnectionState) {
         Heading(stringResource(R.string.invitations_contacts))
         if (state.contactRequests.isEmpty()) Text(stringResource(R.string.invitations_none))
         for (r in state.contactRequests) {
-            val who = r.displayName?.let { "$it, ${r.address}" } ?: r.address.ifEmpty { r.name }
+            val address = Names.fullAddress(r.address.ifEmpty { r.name }, state.address)
+            val label = Names.label(address, state.address)
+            val who = r.displayName?.let { "$it, $label" } ?: label
             Text(who)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 KitButton(
@@ -288,7 +290,7 @@ internal fun RequestsList(state: ConnectionState) {
                     description = stringResource(R.string.contact_request_decline_named, who),
                     onClick = { Connection.declineContact(r.name) },
                 )
-                BlockSender(r.name, r.address.ifEmpty { r.name }, who)
+                BlockSender(r.name, address)
             }
         }
         // For a channel's admins and owners: who asks to join it.

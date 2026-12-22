@@ -4,6 +4,7 @@
 package fail.terrible.dev.hermod.ui
 
 import android.content.res.Resources
+import fail.terrible.dev.hermod.engine.Names
 import fail.terrible.dev.hermod.R
 import fail.terrible.dev.hermod.engine.Availability
 import fail.terrible.dev.hermod.engine.Channel
@@ -54,12 +55,12 @@ object ConversationRows {
         if (missed > 0) add(res.getString(R.string.row_missed, missed))
     }.joinToString(", ")
 
-    fun contact(res: Resources, c: Contact, missed: Int, unread: Int = 0): String = buildList {
+    fun contact(res: Resources, c: Contact, missed: Int, unread: Int = 0, account: String = ""): String = buildList {
         pin(res, c.pinned, c.localPinned)?.let(::add)
         if (c.isEcho) {
             add(res.getString(R.string.row_echo))
         } else {
-            if (c.displayName != null && c.address.isNotEmpty()) add(c.address)
+            if (c.displayName != null && c.address.isNotEmpty()) add(Names.label(c.address, account))
             add(
                 when {
                     c.localAccount -> res.getString(R.string.row_local_account)

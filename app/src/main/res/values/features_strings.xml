@@ -13,12 +13,12 @@
     <string name="account_history_summary">Keep on the server for</string>
     <string name="account_security">Sign-in and security</string>
     <string name="account_web">Open account page in browser</string>
-    <string name="add_channel_about">Enter a name or paste a link. To browse, choose Find public channels.</string>
+    <string name="add_channel_about">You can also paste a link. To browse, choose Find public channels.</string>
     <string name="add_channel_button">Join</string>
-    <string name="add_channel_name">Channel name or link</string>
+    <string name="add_channel_name">Channel name, like General, or #General@example.org for another server</string>
     <string name="add_channel_title">Join channel</string>
     <string name="add_contact_about">They get a contact request, and become a contact when they accept.</string>
-    <string name="add_contact_address">Address, like kim@example.org</string>
+    <string name="add_contact_address">Name, like kim, or kim@example.org for another server</string>
     <string name="add_contact_button">Add</string>
     <string name="add_contact_title">Add a contact</string>
     <string name="admin_accounts">Accounts</string>
@@ -152,7 +152,7 @@
     <string name="ask_open">Opening %1$s to other servers moves it to %2$s. Old links stop working.</string>
     <string name="channel_admin_title">Manage %1$s</string>
     <string name="channel_admin_unban">Unban</string>
-    <string name="channel_admin_who">Address or name</string>
+    <string name="channel_admin_who">Name, like kim, or kim@example.org for another server</string>
     <string name="clear_body">Its text and voice messages are deleted from this phone. Other people keep their copies.</string>
     <string name="clear_button">Delete</string>
     <string name="clear_title">Delete %1$s\'s history?</string>
@@ -294,7 +294,7 @@
     <string name="motd_title">Message of the day</string>
     <string name="new_channel_button">Create channel</string>
     <string name="new_channel_invite">Invite</string>
-    <string name="new_channel_invite_about">Addresses, separated by commas.</string>
+    <string name="new_channel_invite_about">Separate names with commas. Use kim here or kim@example.org for another server.</string>
     <string name="new_channel_name">Name</string>
     <string name="new_channel_kind">Kind of channel</string>
     <string name="conversation_nickname">Nickname…</string>
@@ -771,7 +771,7 @@
     <string name="privacy_blocked_about">Contact requests and channel invites from these do not reach you. What people on a blocked server say or write is not played, shown or kept.</string>
     <string name="privacy_blocked_none">Nobody is blocked.</string>
     <string name="privacy_block_who">Block whom</string>
-    <string name="privacy_block_who_about">An address, as in kim@example.net, or @ and a server\'s domain, as in @example.net, for everyone on that server.</string>
+    <string name="privacy_block_who_about">Use a name, like kim, or kim@example.net for another server. Use @example.net for everyone on that server.</string>
     <string name="privacy_block">Block</string>
     <string name="privacy_block_ask">Block %1$s? They are not told.</string>
     <string name="privacy_everyone_on">everyone on %1$s</string>
